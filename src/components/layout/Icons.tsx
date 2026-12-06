@@ -104,3 +104,9 @@ export const IconList = ({ className, size }: P) => (
     <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
   </svg>
 );
+export const IconFaceId = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+    <path d="M9 9.5v1.5M15 9.5v1.5M12 9.5V13h-1M9 15.5c.8.9 1.8 1.4 3 1.4s2.2-.5 3-1.4" />
+  </svg>
+);

@@ -25,6 +25,10 @@ const schema = z.object({
 
 export type SignupInput = { email: string; prenom: string; nom: string; password: string; confirm: string };
 export type SignupData = z.output<typeof schema> & { name: string };
+export type PasskeySignupInput = { email: string; prenom: string; nom: string };
+export type PasskeySignupData = { email: string; prenom: string; nom: string; name: string };
+
+const passkeySignupSchema = schema.omit({ password: true });
 
 export function validateSignup(
   input: SignupInput,
@@ -35,6 +39,17 @@ export function validateSignup(
   const name = `${parsed.data.prenom} ${parsed.data.nom}`;
   if (name.length > 40) return { ok: false, error: "Votre nom complet est trop long (40 caractères max)." };
   if (input.password !== input.confirm) return { ok: false, error: "Les deux mots de passe ne correspondent pas." };
+  return { ok: true, value: { ...parsed.data, name } };
+}
+
+/** Validation d'une inscription par Face ID (sans saisie de mot de passe). */
+export function validatePasskeySignup(
+  input: PasskeySignupInput,
+): { ok: true; value: PasskeySignupData } | { ok: false; error: string } {
+  const parsed = passkeySignupSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Données invalides." };
+  const name = `${parsed.data.prenom} ${parsed.data.nom}`;
+  if (name.length > 40) return { ok: false, error: "Votre nom complet est trop long (40 caractères max)." };
   return { ok: true, value: { ...parsed.data, name } };
 }
 

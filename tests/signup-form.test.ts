@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateSignup } from "@/lib/auth/signup-form";
+import { validatePasskeySignup, validateSignup } from "@/lib/auth/signup-form";
 
 const ok = {
   email: "  Lea@Example.com ",
@@ -65,5 +65,19 @@ describe("validateSignup", () => {
   it("e-mail invalide", () => {
     const r = validateSignup({ ...ok, email: "pas-un-email" });
     expect(!r.ok && r.error).toMatch(/e-mail/i);
+  });
+});
+
+describe("validatePasskeySignup", () => {
+  it("valide une inscription Face ID sans mot de passe", () => {
+    expect(validatePasskeySignup({ email: " Lea@Example.com ", prenom: "Léa", nom: "Martin" })).toEqual({
+      ok: true,
+      value: { email: "lea@example.com", prenom: "Léa", nom: "Martin", name: "Léa Martin" },
+    });
+  });
+
+  it("refuse e-mail invalide ou nom trop long", () => {
+    expect(validatePasskeySignup({ email: "invalide", prenom: "Léa", nom: "Martin" }).ok).toBe(false);
+    expect(validatePasskeySignup({ email: "a@b.fr", prenom: "A".repeat(25), nom: "B".repeat(20) }).ok).toBe(false);
   });
 });

@@ -1,10 +1,13 @@
 "use client";
 
+import type { PasskeyListItem } from "@supabase/supabase-js";
+import Link from "next/link";
 import { LinesSkeleton } from "@/components/Skeleton";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActionForm, Field, type FormState } from "@/components/ActionForm";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { IconFaceId } from "@/components/layout/Icons";
 import { TelegramChannelLink } from "@/components/TelegramChannel";
 import { TUTORIAL_EVENT } from "@/components/Tutorial";
 import {
@@ -18,6 +21,7 @@ import { getShowEmail, setShowEmail } from "@/lib/api/teachers";
 import { OutlookLink } from "@/components/OutlookLink";
 import { useData } from "@/lib/api/use-data";
 import { renameErrorMessage, splitName, validatePasswordChange, validateRename } from "@/lib/auth/account-form";
+import { defaultPasskeyName, isPasskeySupported, passkeyErrorMessage } from "@/lib/auth/passkey";
 import { getSupabase } from "@/lib/supabase/client";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" });
@@ -99,6 +103,135 @@ function DirectorySection({ email }: { email: string }) {
   );
 }
 
+function PasskeySection() {
+  const [supported, setSupported] = useState(false);
+  const [items, setItems] = useState<PasskeyListItem[] | null>(null);
+  const [label, setLabel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error: err } = await getSupabase().auth.passkey.list();
+    if (err) {
+      setItems([]);
+      setError(passkeyErrorMessage(err, "manage"));
+      return;
+    }
+    setItems(data ?? []);
+  }, []);
+
+  useEffect(() => {
+    setSupported(isPasskeySupported());
+    void load();
+  }, [load]);
+
+  async function addPasskey() {
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    const supabase = getSupabase();
+    const { data, error: err } = await supabase.auth.registerPasskey();
+    if (err) {
+      setError(passkeyErrorMessage(err, "register"));
+      setBusy(false);
+      return;
+    }
+    const friendlyName = label.trim() || defaultPasskeyName();
+    if (data?.id) {
+      await supabase.auth.passkey.update({ passkeyId: data.id, friendlyName }).catch(() => undefined);
+    }
+    setLabel("");
+    setNote(`Clé « ${friendlyName} » enregistrée. Vous pourrez vous connecter avec Face ID.`);
+    await load();
+    setBusy(false);
+  }
+
+  async function removePasskey(id: string) {
+    setDeletingId(id);
+    setError(null);
+    setNote(null);
+    const { error: err } = await getSupabase().auth.passkey.delete({ passkeyId: id });
+    if (err) {
+      setError(passkeyErrorMessage(err, "manage"));
+    } else {
+      setNote("Clé Face ID supprimée.");
+      await load();
+    }
+    setDeletingId(null);
+  }
+
+  return (
+    <Section
+      title="Face ID / Passkeys"
+      intro="Connectez-vous rapidement avec Face ID, Touch ID ou Windows Hello sans saisir votre mot de passe."
+    >
+      {error && (
+        <p role="alert" className="rounded-md border border-danger/30 bg-danger-bg p-2.5 text-sm text-danger">
+          {error}
+        </p>
+      )}
+      {note && (
+        <p role="status" className="text-sm text-ok">
+          {note}
+        </p>
+      )}
+      {items === null ? (
+        <LinesSkeleton lines={2} />
+      ) : items.length === 0 ? (
+        <p className="text-sm text-ink-3">Aucune clé Face ID enregistrée sur ce compte.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line rounded-md border border-line">
+          {items.map((pk) => (
+            <li key={pk.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <IconFaceId size={18} className="shrink-0 text-ink-2" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{pk.friendly_name || "Face ID / Passkey"}</p>
+                  <p className="text-xs text-ink-3">
+                    Ajoutée le {fmt.format(new Date(pk.created_at))}
+                    {pk.last_used_at ? ` · utilisée le ${fmt.format(new Date(pk.last_used_at))}` : ""}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn text-danger"
+                disabled={deletingId === pk.id}
+                onClick={() => void removePasskey(pk.id)}
+              >
+                {deletingId === pk.id ? "Suppression…" : "Supprimer"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {supported ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="label min-w-[200px] flex-1">
+            Nom de l&apos;appareil (facultatif)
+            <input
+              type="text"
+              className="input"
+              maxLength={120}
+              placeholder={defaultPasskeyName()}
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+            />
+          </label>
+          <button type="button" className="btn btn-primary h-10 gap-2" disabled={busy} onClick={() => void addPasskey()}>
+            <IconFaceId size={18} />
+            {busy ? "Enregistrement…" : "Ajouter Face ID"}
+          </button>
+        </div>
+      ) : (
+        <p className="text-sm text-ink-3">Ce navigateur ou cet appareil ne prend pas en charge Face ID / Passkey.</p>
+      )}
+    </Section>
+  );
+}
+
 function PasswordSection({ email }: { email: string }) {
   async function change(_prev: FormState, fd: FormData): Promise<FormState> {
     const input = {
@@ -121,6 +254,13 @@ function PasswordSection({ email }: { email: string }) {
         <Field label="Nouveau mot de passe (8 caractères min.)" name="password" type="password" autoComplete="new-password" />
         <Field label="Confirmez le nouveau mot de passe" name="confirm" type="password" autoComplete="new-password" />
       </ActionForm>
+      <p className="text-sm text-ink-2">
+        Vous avez oublié votre mot de passe ou créé le compte avec Face ID ?{" "}
+        <Link href="/forgot-password" className="text-ink underline underline-offset-2">
+          Recevoir un lien de réinitialisation par e-mail
+        </Link>
+        .
+      </p>
     </Section>
   );
 }
@@ -363,6 +503,7 @@ export default function SettingsPage() {
       <OutlookSection />
       <ProfileSection key={profile?.name} />
       <DirectorySection email={email} />
+      <PasskeySection />
       <PasswordSection email={email} />
       <TutorialSection />
       {profile?.role === "admin" && <NotificationSection />}
