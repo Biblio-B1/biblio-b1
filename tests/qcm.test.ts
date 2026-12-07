@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { isCorrect, onTwenty, prepareSession, scoreSession, shuffleChoices } from "@/lib/qcm/engine";
+import { findQuiz, INFRA_DATA_QCM, isInfraDataSubject, qcmHref } from "@/lib/qcm/infra-data";
+
+/** Générateur pseudo-aléatoire reproductible (tests). */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+}
+
+describe("QCM Infrastructures et Systèmes pour la Data : contenu", () => {
+  const quizzes = INFRA_DATA_QCM.quizzes;
+
+  it("un QCM par module (1 à 8) et un QCM DST en premier", () => {
+    expect(quizzes[0].module).toBeNull();
+    expect(quizzes.slice(1).map((z) => z.module)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(new Set(quizzes.map((z) => z.id)).size).toBe(quizzes.length);
+  });
+
+  it("10 à 15 questions par module, 25 à 35 pour le DST", () => {
+    for (const z of quizzes) {
+      const n = z.questions.length;
+      if (z.module === null) expect(n, z.id).toBeGreaterThanOrEqual(25), expect(n, z.id).toBeLessThanOrEqual(35);
+      else expect(n, z.id).toBeGreaterThanOrEqual(10), expect(n, z.id).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it("chaque question : 4 propositions distinctes, bonnes réponses valides, explication", () => {
+    const ids = new Set<string>();
+    for (const z of quizzes) {
+      for (const qu of z.questions) {
+        const where = `${z.id}/${qu.id}`;
+        expect(ids.has(qu.id), `${where} en double`).toBe(false);
+        ids.add(qu.id);
+        expect(qu.q.trim().length, where).toBeGreaterThan(10);
+        expect(qu.choices, where).toHaveLength(4);
+        expect(new Set(qu.choices.map((c) => c.trim().toLowerCase())).size, `${where} propositions en double`).toBe(4);
+        expect(qu.answers.length, where).toBeGreaterThanOrEqual(1);
+        expect(qu.answers.length, where).toBeLessThanOrEqual(3);
+        expect(new Set(qu.answers).size, where).toBe(qu.answers.length);
+        for (const a of qu.answers) expect([0, 1, 2, 3], where).toContain(a);
+        expect(qu.explanation.trim().length, where).toBeGreaterThan(20);
+        // Une question à plusieurs réponses le dit dans son énoncé.
+        if (qu.answers.length > 1) expect(qu.q, where).toMatch(/plusieurs réponses|affirmations sont vraies/);
+      }
+    }
+  });
+
+  it("le DST couvre les 8 modules", () => {
+    const dst = quizzes.find((z) => z.module === null)!;
+    expect(new Set(dst.questions.map((qu) => qu.module))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8]));
+  });
+
+  it("matière reconnue par son nom, liens vers les QCM", () => {
+    expect(isInfraDataSubject({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" })).toBe(true);
+    expect(isInfraDataSubject({ name: "Techaway dataanalysis", slug: "techaway" })).toBe(false);
+    expect(qcmHref("infra-m3")).toBe("/training/qcm?id=infra-m3");
+    expect(findQuiz("infra-dst")?.questions.length).toBe(30);
+    expect(findQuiz("nope")).toBeUndefined();
+  });
+});
+
+describe("QCM : moteur", () => {
+  const question = { id: "x", q: "Q ?", choices: ["a", "b", "c", "d"] as [string, string, string, string], answers: [0, 2], explanation: "…" };
+
+  it("juste seulement si toutes les bonnes réponses, et elles seules, sont cochées", () => {
+    expect(isCorrect(question, [2, 0])).toBe(true);
+    expect(isCorrect(question, [0])).toBe(false);
+    expect(isCorrect(question, [0, 1, 2])).toBe(false);
+    expect(isCorrect({ answers: [3] }, [3])).toBe(true);
+    expect(isCorrect({ answers: [3] }, [])).toBe(false);
+  });
+
+  it("mélanger les propositions garde les bonnes réponses", () => {
+    const rng = seeded(7);
+    for (let i = 0; i < 20; i++) {
+      const s = shuffleChoices(question, rng);
+      expect(s.answers.map((a) => s.choices[a]).sort()).toEqual(["a", "c"]);
+      expect([...s.choices].sort()).toEqual(["a", "b", "c", "d"]);
+    }
+  });
+
+  it("session : mélange, refaire ses erreurs, score et note sur 20", () => {
+    const quiz = findQuiz("infra-m1")!;
+    const all = prepareSession(quiz, { shuffleQuestions: true, shuffleChoices: true, rng: seeded(3) });
+    expect(all).toHaveLength(quiz.questions.length);
+    expect(new Set(all.map((x) => x.id))).toEqual(new Set(quiz.questions.map((x) => x.id)));
+    expect(all.find((x) => x.id === "m1-4")!.multiple).toBe(true);
+
+    const picks: Record<string, number[]> = {};
+    for (const s of all) picks[s.id] = s.answers;
+    picks[all[0].id] = [];
+    const r = scoreSession(all, picks);
+    expect(r).toMatchObject({ correct: all.length - 1, total: all.length, wrongIds: [all[0].id] });
+    expect(onTwenty({ correct: 7, total: 14 })).toBe(10);
+    expect(onTwenty({ correct: 13, total: 14 })).toBe(18.5);
+
+    const retry = prepareSession(quiz, { onlyIds: r.wrongIds });
+    expect(retry.map((x) => x.id)).toEqual([all[0].id]);
+  });
+});
+
+describe("épinglés de l'Entraînement", async () => {
+  const { pinsFor, TRAINING_PINS } = await import("@/lib/training-pins");
+  it("les 9 QCM sont épinglés dans leur matière, DST en premier ; CODEX C dans Algo C", () => {
+    const infra = pinsFor({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" });
+    expect(infra.map((p) => p.id)).toEqual(["infra-dst", "infra-m1", "infra-m2", "infra-m3", "infra-m4", "infra-m5", "infra-m6", "infra-m7", "infra-m8"]);
+    expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c"]);
+    expect(pinsFor({ name: "Mathématiques", slug: "maths" })).toEqual([]);
+  });
+  it("vue « Toutes matières » : seulement les épingles principales", () => {
+    expect(pinsFor(undefined).map((p) => p.id)).toEqual(["codex-c", "infra-dst"]);
+    expect(new Set(TRAINING_PINS.map((p) => p.id)).size).toBe(TRAINING_PINS.length);
+  });
+});

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { DocumentList } from "@/components/library/DocumentList";
+import { QcmShortcut } from "@/components/home/QcmShortcut";
 import { UpcomingWork } from "@/components/home/UpcomingWork";
 import { IconCamera, IconPen, IconUpload } from "@/components/layout/Icons";
 import { getMyCalendar } from "@/lib/api/calendar";
@@ -14,6 +15,7 @@ import { listHomeworks } from "@/lib/api/homeworks";
 import { listDocuments, listSubjects } from "@/lib/api/library";
 import { useData } from "@/lib/api/use-data";
 import { todayKeyInParis } from "@/lib/calendar-view";
+import { isInfraDataSubject } from "@/lib/qcm/infra-data";
 
 export default function Dashboard() {
   const { profile } = useAuth();
@@ -59,6 +61,9 @@ export default function Dashboard() {
       </section>
 
       <UpcomingWork homeworks={homeworks} exams={exams} today={todayKeyInParis()} />
+
+      {/* Accès rapide aux QCM de révision, juste au-dessus de l'emploi du temps. */}
+      <QcmShortcut color={subjects.find(isInfraDataSubject)?.color} />
 
       <section aria-labelledby="timetable-preview" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">

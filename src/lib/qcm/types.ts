@@ -1,0 +1,31 @@
+// QCM de révision : une question a 4 propositions et une ou plusieurs bonnes réponses.
+
+export type QcmQuestion = {
+  /** Identifiant stable dans son QCM (sert à la revue des erreurs). */
+  id: string;
+  q: string;
+  choices: [string, string, string, string];
+  /** Index (0 à 3) des bonnes réponses. Plus d'une : question à réponses multiples. */
+  answers: number[];
+  /** Explication de la correction, appuyée sur le cours. */
+  explanation: string;
+  /** Module du cours d'où vient la notion (QCM DST transversal). */
+  module?: number;
+};
+
+export type Qcm = {
+  id: string;
+  title: string;
+  /** Libellé court (cartes, épinglage). */
+  short: string;
+  /** Numéro du module, null pour le QCM complet (préparation DST). */
+  module: number | null;
+  description: string;
+  questions: QcmQuestion[];
+};
+
+export type QcmSet = {
+  /** Matière concernée, reconnue par son nom. */
+  subjectLabel: string;
+  quizzes: Qcm[];
+};
