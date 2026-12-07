@@ -524,7 +524,7 @@ describe("invité (lecture seule)", () => {
   });
 
   it("un vrai compte reste en attente à l'inscription", async () => {
-    const id = await t.signUp("autre@example.com", "Autre Personne");
+    const id = await t.signUp("nouvel.inscrit@example.com", "Nouvel Inscrit");
     await t.as("service");
     const r = await t.db.query<{ role: string; status: string }>("select role, status from public.profiles where id = $1", [id]);
     expect(r.rows[0]).toEqual({ role: "member", status: "pending" });
