@@ -12,6 +12,8 @@ export const ENGLISH_ADV2_QCM: QcmSet = {
   subjectLabel: "Anglais professionnel & technique avancé · groupe avancé 2",
   matches: isEnglishSubject,
   englishGroup: "Anglais avancé Gr2",
+  // QCM de 22 questions le 15 décembre 2026.
+  until: "2026-12-15",
   quizzes: [ENGLISH_ADV2_TEST],
 };
 

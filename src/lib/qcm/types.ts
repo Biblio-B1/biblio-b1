@@ -35,5 +35,7 @@ export type QcmSet = {
   matches: (s: { name: string; slug: string }) => boolean;
   /** Réservé à un groupe d'anglais (lu dans l'emploi du temps de l'élève). */
   englishGroup?: string;
+  /** Date du contrôle (AAAA-MM-JJ) : épinglé jusqu'à ce jour inclus, puis toujours disponible. */
+  until?: string;
   quizzes: Qcm[];
 };

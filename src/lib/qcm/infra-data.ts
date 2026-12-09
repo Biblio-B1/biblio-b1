@@ -17,5 +17,7 @@ export const INFRA_DATA_QCM: QcmSet = {
   id: "infra-data",
   subjectLabel: "Infrastructures et Systèmes pour la Data",
   matches: isInfraDataSubject,
+  // Contrôles des 15 et 16 décembre 2026.
+  until: "2026-12-16",
   quizzes: [DST, MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8],
 };

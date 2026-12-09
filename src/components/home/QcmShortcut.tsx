@@ -1,9 +1,12 @@
 // Accueil : accès direct aux QCM de révision d'Infrastructures et Systèmes pour la Data (DST).
 import Link from "next/link";
 import { INFRA_DATA_QCM } from "@/lib/qcm/infra-data";
+import { todayKeyInParis } from "@/lib/calendar-view";
 import { qcmSetHref } from "@/lib/qcm/sets";
 
 export function QcmShortcut({ color }: { color?: string | null }) {
+  // Après les contrôles, l'accès rapide disparaît de l'accueil (les QCM restent dans l'Entraînement).
+  if (INFRA_DATA_QCM.until && todayKeyInParis() > INFRA_DATA_QCM.until) return null;
   const total = INFRA_DATA_QCM.quizzes.reduce((n, z) => n + z.questions.length, 0);
   return (
     <Link

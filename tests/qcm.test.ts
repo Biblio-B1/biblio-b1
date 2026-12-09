@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Épinglage daté : les tests se placent le 9 décembre 2026, avant les contrôles.
+vi.useFakeTimers({ toFake: ["Date"] });
+vi.setSystemTime(new Date("2026-12-09T10:00:00Z"));
 import { isCorrect, onTwenty, prepareSession, scoreSession, shuffleChoices } from "@/lib/qcm/engine";
 import { INFRA_DATA_QCM, isInfraDataSubject } from "@/lib/qcm/infra-data";
 import { ENGLISH_ADV2_QCM, findQuiz, findSet, isSetVisible, QCM_SETS, qcmHref, qcmSetHref, setOfQuiz } from "@/lib/qcm/sets";
@@ -111,11 +115,12 @@ describe("épinglés de l'Entraînement", async () => {
     const infra = pinsFor({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" });
     expect(infra.map((p) => p.id)).toEqual(["infra-dst", "infra-m1", "infra-m2", "infra-m3", "infra-m4", "infra-m5", "infra-m6", "infra-m7", "infra-m8"]);
     expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c"]);
-    expect(pinsFor({ name: "Mathématiques", slug: "maths" })).toEqual([]);
+    expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst"]);
+    expect(pinsFor({ name: "Linux & environnement IA", slug: "linux" })).toEqual([]);
   });
   it("vue « Toutes matières » : seulement les épingles principales", () => {
     // Groupe d'anglais inconnu (pas d'emploi du temps) : le QCM du groupe avancé 2 reste visible.
-    expect(pinsFor(undefined).map((p) => p.id)).toEqual(["codex-c", "infra-dst", "en-adv2-controle"]);
+    expect(pinsFor(undefined).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst", "en-adv2-controle"]);
     expect(new Set(TRAINING_PINS.map((p) => p.id)).size).toBe(TRAINING_PINS.length);
   });
 });
@@ -155,7 +160,43 @@ describe("QCM d'anglais, groupe avancé 2", () => {
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
     expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle"]);
     expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
-    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "infra-dst", "en-adv2-controle"]);
-    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "infra-dst"]);
+    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst", "en-adv2-controle"]);
+    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst"]);
+  });
+});
+
+describe("entraînement de maths et fin d'épinglage", async () => {
+  const { MATHS_DST, exerciseCount, isMathsSubject } = await import("@/lib/revision/maths-dst");
+  const { pinsFor } = await import("@/lib/training-pins");
+  const maths = { name: "Mathématiques pour Info", slug: "mathematiques-pour-info" };
+
+  it("exercices complets : énoncé, correction, identifiants uniques, plusieurs de type DST", () => {
+    expect(isMathsSubject(maths)).toBe(true);
+    expect(MATHS_DST.examDate).toBe("2026-12-17");
+    expect(exerciseCount(MATHS_DST)).toBeGreaterThanOrEqual(30);
+    const ids = new Set<string>();
+    for (const c of MATHS_DST.chapters) {
+      expect(c.exercises.length, c.id).toBeGreaterThan(0);
+      for (const ex of c.exercises) {
+        const id = c.id + "-" + ex.id;
+        expect(ids.has(id), id).toBe(false);
+        ids.add(id);
+        expect(ex.statement.length, id).toBeGreaterThan(15);
+        expect(ex.solution.length, id).toBeGreaterThan(0);
+      }
+    }
+    expect(MATHS_DST.chapters.flatMap((c) => c.exercises).filter((e) => e.dst).length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("épinglé jusqu'au jour du contrôle inclus, plus du tout après (mais la page reste)", () => {
+    expect(pinsFor(maths, null, "2026-12-17").map((p) => p.id)).toEqual(["maths-dst"]);
+    expect(pinsFor(maths, null, "2026-12-18")).toEqual([]);
+    const infra = { name: "Infrastructures et Systèmes pour la Data", slug: "infra" };
+    expect(pinsFor(infra, null, "2026-12-16")).toHaveLength(9);
+    expect(pinsFor(infra, null, "2026-12-17")).toEqual([]);
+    const english = { name: "Anglais professionnel & technique avancé", slug: "anglais" };
+    expect(pinsFor(english, null, "2026-12-15").map((p) => p.id)).toEqual(["en-adv2-controle"]);
+    expect(pinsFor(english, null, "2026-12-16")).toEqual([]);
+    expect(pinsFor(undefined, null, "2026-12-20").map((p) => p.id)).toEqual(["codex-c"]);
   });
 });

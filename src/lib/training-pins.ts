@@ -3,7 +3,9 @@
 // seules les épingles principales (headline) apparaissent, pour ne pas encombrer la page.
 // Une épingle réservée à un groupe d'anglais n'est montrée qu'à ce groupe.
 import type { ScheduleEvent } from "@/lib/calendar-view";
+import { todayKeyInParis } from "@/lib/calendar-view";
 import { isSetVisible, QCM_SETS, qcmHref } from "@/lib/qcm/sets";
+import { exerciseCount, MATHS_DST } from "@/lib/revision/maths-dst";
 
 export type TrainingPin = {
   id: string;
@@ -19,6 +21,8 @@ export type TrainingPin = {
   headline?: boolean;
   /** Réservée à un groupe d'anglais. */
   englishGroup?: string;
+  /** Date du contrôle (AAAA-MM-JJ) : épinglée jusqu'à ce jour inclus, ensuite plus épinglée. */
+  until?: string;
   matches: (s: { name: string; slug: string }) => boolean;
 };
 
@@ -42,6 +46,7 @@ const QCM_PINS: TrainingPin[] = QCM_SETS.flatMap((set) =>
       action: z.module === null ? "S'entraîner" : "Faire le QCM",
       headline: z.module === null,
       englishGroup: set.englishGroup,
+      until: set.until,
       matches: set.matches,
     }),
   ),
@@ -59,14 +64,32 @@ export const TRAINING_PINS: TrainingPin[] = [
     headline: true,
     matches: isAlgoC,
   },
+  {
+    id: MATHS_DST.id,
+    title: MATHS_DST.title,
+    description: `${exerciseCount(MATHS_DST)} exercices corrigés pas à pas, tirés des cours et TP`,
+    href: "/training/maths",
+    icon: "🧮",
+    action: "S'entraîner",
+    headline: true,
+    until: MATHS_DST.examDate,
+    matches: MATHS_DST.matches,
+  },
   ...QCM_PINS,
 ];
+
+/** Épinglée ce jour-là : pas de date de contrôle, ou contrôle pas encore passé. */
+export const isPinnedOn = (p: Pick<TrainingPin, "until">, today: string) => !p.until || today <= p.until;
 
 /**
  * Épingles d'une matière, ou les épingles principales de toutes les matières. `events` : emploi du
  * temps de l'élève, pour ne montrer les épingles d'un groupe d'anglais qu'à ce groupe.
  */
-export function pinsFor(subject: { name: string; slug: string } | undefined, events?: ScheduleEvent[] | null): TrainingPin[] {
+export function pinsFor(
+  subject: { name: string; slug: string } | undefined,
+  events?: ScheduleEvent[] | null,
+  today: string = todayKeyInParis(),
+): TrainingPin[] {
   const pins = subject ? TRAINING_PINS.filter((p) => p.matches(subject)) : TRAINING_PINS.filter((p) => p.headline);
-  return pins.filter((p) => isSetVisible(p, events));
+  return pins.filter((p) => isSetVisible(p, events) && isPinnedOn(p, today));
 }
