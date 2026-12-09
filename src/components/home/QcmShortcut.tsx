@@ -1,12 +1,13 @@
 // Accueil : accès direct aux QCM de révision d'Infrastructures et Systèmes pour la Data (DST).
 import Link from "next/link";
-import { INFRA_DATA_QCM, qcmHref } from "@/lib/qcm/infra-data";
+import { INFRA_DATA_QCM } from "@/lib/qcm/infra-data";
+import { qcmSetHref } from "@/lib/qcm/sets";
 
 export function QcmShortcut({ color }: { color?: string | null }) {
   const total = INFRA_DATA_QCM.quizzes.reduce((n, z) => n + z.questions.length, 0);
   return (
     <Link
-      href={qcmHref()}
+      href={qcmSetHref(INFRA_DATA_QCM.id)}
       className="group flex items-center gap-3.5 rounded-xl border border-line-strong bg-surface p-4 transition-colors hover:border-ink"
       style={color ? { boxShadow: `inset 5px 0 0 ${color}` } : undefined}
     >

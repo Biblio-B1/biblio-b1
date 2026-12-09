@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { Spine } from "@/components/layout/Spine";
 import { ExerciseCard } from "@/components/training/ExerciseCard";
 import { PinnedTraining } from "@/components/training/PinnedTraining";
+import { getMyCalendar } from "@/lib/api/calendar";
 import { listSubjects } from "@/lib/api/library";
 import { getMyProgress, listAllExercises } from "@/lib/api/training";
 import { filterExercises, summarizeBySubject, withStatus, type Lang, type Summary } from "@/lib/api/training-core";
@@ -35,12 +36,18 @@ function Training() {
   const sp = useSearchParams();
   const router = useRouter();
   const { data, error } = useData(async () => {
-    const [subjects, exercises, progress] = await Promise.all([listSubjects(), listAllExercises(), getMyProgress()]);
-    return { subjects, all: withStatus(exercises, progress) };
+    const [subjects, exercises, progress, calendar] = await Promise.all([
+      listSubjects(),
+      listAllExercises(),
+      getMyProgress(),
+      // Emploi du temps : pour ne montrer les QCM d'un groupe d'anglais qu'à ce groupe.
+      getMyCalendar().catch(() => null),
+    ]);
+    return { subjects, all: withStatus(exercises, progress), events: calendar?.events ?? null };
   }, []);
   if (error) return <p role="alert" className="text-danger">{error}</p>;
   if (!data) return <CardsSkeleton />;
-  const { subjects, all } = data;
+  const { subjects, all, events } = data;
   const subject = subjects.find((s) => s.id === sp.get("subject"));
   const status = parseStatus(sp.get("status") ?? undefined);
   const rawLang = sp.get("lang") ?? "";
@@ -74,7 +81,7 @@ function Training() {
       </header>
 
       {/* Épinglés : toujours en tête (ceux de la matière choisie, ou les principaux de toutes). */}
-      <PinnedTraining pins={pinsFor(subject)} colorFor={(pin) => (subject ?? subjects.find((s) => pin.matches(s)))?.color} />
+      <PinnedTraining pins={pinsFor(subject, events)} colorFor={(pin) => (subject ?? subjects.find((s) => pin.matches(s)))?.color} />
 
       <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2" aria-label="Progression par matière">
         {subjects

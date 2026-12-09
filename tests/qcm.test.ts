@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isCorrect, onTwenty, prepareSession, scoreSession, shuffleChoices } from "@/lib/qcm/engine";
-import { findQuiz, INFRA_DATA_QCM, isInfraDataSubject, qcmHref } from "@/lib/qcm/infra-data";
+import { INFRA_DATA_QCM, isInfraDataSubject } from "@/lib/qcm/infra-data";
+import { ENGLISH_ADV2_QCM, findQuiz, findSet, isSetVisible, QCM_SETS, qcmHref, qcmSetHref, setOfQuiz } from "@/lib/qcm/sets";
+import type { ScheduleEvent } from "@/lib/calendar-view";
 
 /** Générateur pseudo-aléatoire reproductible (tests). */
 function seeded(seed: number) {
@@ -30,7 +32,7 @@ describe("QCM Infrastructures et Systèmes pour la Data : contenu", () => {
 
   it("chaque question : 4 propositions distinctes, bonnes réponses valides, explication", () => {
     const ids = new Set<string>();
-    for (const z of quizzes) {
+    for (const z of QCM_SETS.flatMap((x) => x.quizzes)) {
       for (const qu of z.questions) {
         const where = `${z.id}/${qu.id}`;
         expect(ids.has(qu.id), `${where} en double`).toBe(false);
@@ -44,7 +46,7 @@ describe("QCM Infrastructures et Systèmes pour la Data : contenu", () => {
         for (const a of qu.answers) expect([0, 1, 2, 3], where).toContain(a);
         expect(qu.explanation.trim().length, where).toBeGreaterThan(20);
         // Une question à plusieurs réponses le dit dans son énoncé.
-        if (qu.answers.length > 1) expect(qu.q, where).toMatch(/plusieurs réponses|affirmations sont vraies/);
+        if (qu.answers.length > 1) expect(qu.q, where).toMatch(/plusieurs réponses|affirmations sont vraies|statements .* are true/);
       }
     }
   });
@@ -112,7 +114,48 @@ describe("épinglés de l'Entraînement", async () => {
     expect(pinsFor({ name: "Mathématiques", slug: "maths" })).toEqual([]);
   });
   it("vue « Toutes matières » : seulement les épingles principales", () => {
-    expect(pinsFor(undefined).map((p) => p.id)).toEqual(["codex-c", "infra-dst"]);
+    // Groupe d'anglais inconnu (pas d'emploi du temps) : le QCM du groupe avancé 2 reste visible.
+    expect(pinsFor(undefined).map((p) => p.id)).toEqual(["codex-c", "infra-dst", "en-adv2-controle"]);
     expect(new Set(TRAINING_PINS.map((p) => p.id)).size).toBe(TRAINING_PINS.length);
+  });
+});
+
+describe("QCM d'anglais, groupe avancé 2", () => {
+  const events = (td: string): ScheduleEvent[] => [
+    {
+      uid: "a",
+      title: "Anglais professionnel & technique avancé",
+      start: "2026-12-01T08:00:00Z",
+      end: "2026-12-01T10:00:00Z",
+      allDay: false,
+      description: `Matière : Anglais professionnel & technique avancé\nTD : ${td}`,
+    },
+  ];
+
+  it("un seul QCM complet de 22 questions couvrant les 4 documents", () => {
+    expect(ENGLISH_ADV2_QCM.quizzes).toHaveLength(1);
+    const z = ENGLISH_ADV2_QCM.quizzes[0];
+    expect(z.module).toBeNull();
+    expect(z.questions).toHaveLength(22);
+    expect(new Set(z.questions.map((x) => x.topic)).size).toBe(4);
+    expect(setOfQuiz(z.id)?.id).toBe("anglais-avance-gr2");
+    expect(findSet("anglais-avance-gr2")).toBe(ENGLISH_ADV2_QCM);
+    expect(qcmSetHref("infra-data")).toBe("/training/qcm?set=infra-data");
+  });
+
+  it("visible seulement pour le groupe avancé 2 (ou si le groupe est inconnu)", () => {
+    expect(isSetVisible(ENGLISH_ADV2_QCM, events("B1 Anglais avancé Gr2, B1Anglais avancé Gr2"))).toBe(true);
+    expect(isSetVisible(ENGLISH_ADV2_QCM, events("B1 Anglais intermédiaire Gr1"))).toBe(false);
+    expect(isSetVisible(ENGLISH_ADV2_QCM, null)).toBe(true);
+    expect(isSetVisible(INFRA_DATA_QCM, events("B1 Anglais intermédiaire Gr1"))).toBe(true);
+  });
+
+  it("épinglé dans la matière d'anglais, seulement pour ce groupe", async () => {
+    const { pinsFor } = await import("@/lib/training-pins");
+    const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
+    expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle"]);
+    expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
+    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "infra-dst", "en-adv2-controle"]);
+    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "infra-dst"]);
   });
 });

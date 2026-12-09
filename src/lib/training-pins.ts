@@ -1,7 +1,9 @@
 // Éléments épinglés de l'Entraînement : affichés tout en haut, avec un badge « Épinglé ».
 // Chaque épingle appartient à une matière (reconnue par son nom) ; dans « Toutes matières »,
 // seules les épingles principales (headline) apparaissent, pour ne pas encombrer la page.
-import { INFRA_DATA_QCM, isInfraDataSubject, qcmHref } from "@/lib/qcm/infra-data";
+// Une épingle réservée à un groupe d'anglais n'est montrée qu'à ce groupe.
+import type { ScheduleEvent } from "@/lib/calendar-view";
+import { isSetVisible, QCM_SETS, qcmHref } from "@/lib/qcm/sets";
 
 export type TrainingPin = {
   id: string;
@@ -15,6 +17,8 @@ export type TrainingPin = {
   action: string;
   /** Montrée aussi dans la vue « Toutes matières ». */
   headline?: boolean;
+  /** Réservée à un groupe d'anglais. */
+  englishGroup?: string;
   matches: (s: { name: string; slug: string }) => boolean;
 };
 
@@ -26,7 +30,22 @@ export function isAlgoC(s: { name: string; slug: string }): boolean {
   return n.includes("algo") && /(^|[^a-z])c([^a-z+#]|$)/.test(n);
 }
 
-const [DST, ...MODULES] = INFRA_DATA_QCM.quizzes;
+/** Les QCM de chaque matière : le QCM complet d'abord (principal), puis ceux des modules. */
+const QCM_PINS: TrainingPin[] = QCM_SETS.flatMap((set) =>
+  set.quizzes.map(
+    (z): TrainingPin => ({
+      id: z.id,
+      title: z.module === null ? `QCM ${z.title}` : `QCM ${z.title}`,
+      description: z.module === null ? `${z.questions.length} questions, corrigées et expliquées` : `${z.questions.length} questions · ${z.description}`,
+      href: qcmHref(z.id),
+      icon: z.module === null ? "🎯" : "📝",
+      action: z.module === null ? "S'entraîner" : "Faire le QCM",
+      headline: z.module === null,
+      englishGroup: set.englishGroup,
+      matches: set.matches,
+    }),
+  ),
+);
 
 export const TRAINING_PINS: TrainingPin[] = [
   {
@@ -40,30 +59,14 @@ export const TRAINING_PINS: TrainingPin[] = [
     headline: true,
     matches: isAlgoC,
   },
-  {
-    id: DST.id,
-    title: `QCM ${DST.title}`,
-    description: `${DST.questions.length} questions sur les 8 modules, corrigées et expliquées`,
-    href: qcmHref(DST.id),
-    icon: "🎯",
-    action: "S'entraîner",
-    headline: true,
-    matches: isInfraDataSubject,
-  },
-  ...MODULES.map(
-    (z): TrainingPin => ({
-      id: z.id,
-      title: `QCM ${z.title}`,
-      description: `${z.questions.length} questions · ${z.description}`,
-      href: qcmHref(z.id),
-      icon: "📝",
-      action: "Faire le QCM",
-      matches: isInfraDataSubject,
-    }),
-  ),
+  ...QCM_PINS,
 ];
 
-/** Épingles d'une matière, ou les épingles principales de toutes les matières. */
-export function pinsFor(subject: { name: string; slug: string } | undefined): TrainingPin[] {
-  return subject ? TRAINING_PINS.filter((p) => p.matches(subject)) : TRAINING_PINS.filter((p) => p.headline);
+/**
+ * Épingles d'une matière, ou les épingles principales de toutes les matières. `events` : emploi du
+ * temps de l'élève, pour ne montrer les épingles d'un groupe d'anglais qu'à ce groupe.
+ */
+export function pinsFor(subject: { name: string; slug: string } | undefined, events?: ScheduleEvent[] | null): TrainingPin[] {
+  const pins = subject ? TRAINING_PINS.filter((p) => p.matches(subject)) : TRAINING_PINS.filter((p) => p.headline);
+  return pins.filter((p) => isSetVisible(p, events));
 }

@@ -11,6 +11,8 @@ export type QcmQuestion = {
   explanation: string;
   /** Module du cours d'où vient la notion (QCM DST transversal). */
   module?: number;
+  /** Document ou thème d'origine (QCM sans modules numérotés). */
+  topic?: string;
 };
 
 export type Qcm = {
@@ -25,7 +27,13 @@ export type Qcm = {
 };
 
 export type QcmSet = {
-  /** Matière concernée, reconnue par son nom. */
+  /** Identifiant (adresse ?set=…). */
+  id: string;
+  /** Matière concernée, telle qu'affichée. */
   subjectLabel: string;
+  /** Reconnaît la matière du site (nom ou slug). */
+  matches: (s: { name: string; slug: string }) => boolean;
+  /** Réservé à un groupe d'anglais (lu dans l'emploi du temps de l'élève). */
+  englishGroup?: string;
   quizzes: Qcm[];
 };

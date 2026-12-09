@@ -3,16 +3,7 @@
 import { DST } from "./infra-data-dst";
 import { MODULE_1, MODULE_2, MODULE_3, MODULE_4 } from "./infra-data-modules-1-4";
 import { MODULE_5, MODULE_6, MODULE_7, MODULE_8 } from "./infra-data-modules-5-8";
-import type { Qcm, QcmSet } from "./types";
-
-export const INFRA_DATA_QCM: QcmSet = {
-  subjectLabel: "Infrastructures et Systèmes pour la Data",
-  quizzes: [DST, MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8],
-};
-
-export function findQuiz(id: string | null | undefined): Qcm | undefined {
-  return INFRA_DATA_QCM.quizzes.find((z) => z.id === id);
-}
+import type { QcmSet } from "./types";
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -22,5 +13,9 @@ export function isInfraDataSubject(s: { name: string; slug: string }): boolean {
   return n.includes("infra") && n.includes("data");
 }
 
-/** Adresse de l'espace QCM (et d'un QCM précis). */
-export const qcmHref = (id?: string) => (id ? `/training/qcm?id=${encodeURIComponent(id)}` : "/training/qcm");
+export const INFRA_DATA_QCM: QcmSet = {
+  id: "infra-data",
+  subjectLabel: "Infrastructures et Systèmes pour la Data",
+  matches: isInfraDataSubject,
+  quizzes: [DST, MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5, MODULE_6, MODULE_7, MODULE_8],
+};

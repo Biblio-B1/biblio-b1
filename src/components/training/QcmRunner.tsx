@@ -16,7 +16,7 @@ import {
   type QcmResult,
   type SessionQuestion,
 } from "@/lib/qcm/engine";
-import { qcmHref } from "@/lib/qcm/infra-data";
+import { qcmHref, qcmSetHref, setOfQuiz } from "@/lib/qcm/sets";
 import type { Qcm } from "@/lib/qcm/types";
 
 type Mode = "immediate" | "exam";
@@ -112,7 +112,7 @@ function Review({ questions, picks, onlyWrong }: { questions: SessionQuestion[];
             <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
               <span className={`font-semibold ${ok ? "text-ok" : "text-danger"}`}>{ok ? "✓ Juste" : "✗ Faux"}</span>
               <span>Question {i + 1}</span>
-              {q.module && <span>· Module {q.module}</span>}
+              {(q.module || q.topic) && <span>· {q.module ? `Module ${q.module}` : q.topic}</span>}
               <KindBadge multiple={q.multiple} />
             </div>
             <p className="font-medium text-ink">{q.q}</p>
@@ -139,6 +139,8 @@ function Review({ questions, picks, onlyWrong }: { questions: SessionQuestion[];
 }
 
 export function QcmRunner({ quiz, color }: { quiz: Qcm; color?: string | null }) {
+  const set = setOfQuiz(quiz.id);
+  const backHref = set ? qcmSetHref(set.id) : qcmHref();
   const [phase, setPhase] = useState<Phase>("setup");
   const [mode, setMode] = useState<Mode>("immediate");
   const [shuffle, setShuffle] = useState(true);
@@ -189,8 +191,8 @@ export function QcmRunner({ quiz, color }: { quiz: Qcm; color?: string | null })
 
   const header = (
     <header className="flex flex-col gap-1.5">
-      <Link href={qcmHref()} className="text-[14px] text-ink-2 hover:text-ink">
-        ← Tous les QCM
+      <Link href={backHref} className="text-[14px] text-ink-2 hover:text-ink">
+        ← {set ? `QCM · ${set.subjectLabel}` : "Tous les QCM"}
       </Link>
       <h1 className="page-title" style={color ? { boxShadow: `inset 4px 0 0 ${color}`, paddingLeft: 12 } : undefined}>
         {quiz.title}
@@ -280,7 +282,7 @@ export function QcmRunner({ quiz, color }: { quiz: Qcm; color?: string | null })
             <button type="button" className="btn" onClick={() => start()}>
               Recommencer tout le QCM
             </button>
-            <Link href={qcmHref()} className="btn">
+            <Link href={backHref} className="btn">
               Autres QCM
             </Link>
           </div>
@@ -324,7 +326,9 @@ export function QcmRunner({ quiz, color }: { quiz: Qcm; color?: string | null })
       <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <KindBadge multiple={current.multiple} />
-          {current.module && <span className="text-[12.5px] text-ink-3">Module {current.module}</span>}
+          {(current.module || current.topic) && (
+            <span className="text-[12.5px] text-ink-3">{current.module ? `Module ${current.module}` : current.topic}</span>
+          )}
         </div>
         <h2 className="text-[17px] leading-snug font-semibold text-ink" id="qcm-question">
           {current.q}
