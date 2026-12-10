@@ -2,11 +2,12 @@
 import type { ScheduleEvent } from "@/lib/calendar-view";
 import { inMyEnglishGroup, myEnglishGroups } from "@/lib/english-groups";
 import { isEnglishSubject } from "@/lib/homework-rules";
-import { ENGLISH_ADV2_TEST } from "./english-adv2";
+import { ENGLISH_ADV2_QCM1 } from "./english-adv2";
+import { ENGLISH_ADV2_QCM2, ENGLISH_ADV2_QCM3 } from "./english-adv2-more";
 import { INFRA_DATA_QCM } from "./infra-data";
 import type { Qcm, QcmSet } from "./types";
 
-/** Anglais, groupe avancé 2 : contrôle de 22 questions sur les documents du cours. */
+/** Anglais, groupe avancé 2 : 3 QCM de 25 questions sur les documents du cours (contrôle de 22 questions). */
 export const ENGLISH_ADV2_QCM: QcmSet = {
   id: "anglais-avance-gr2",
   subjectLabel: "Anglais professionnel & technique avancé · groupe avancé 2",
@@ -14,7 +15,7 @@ export const ENGLISH_ADV2_QCM: QcmSet = {
   englishGroup: "Anglais avancé Gr2",
   // QCM de 22 questions le 15 décembre 2026.
   until: "2026-12-15",
-  quizzes: [ENGLISH_ADV2_TEST],
+  quizzes: [ENGLISH_ADV2_QCM1, ENGLISH_ADV2_QCM2, ENGLISH_ADV2_QCM3],
 };
 
 export const QCM_SETS: QcmSet[] = [INFRA_DATA_QCM, ENGLISH_ADV2_QCM];

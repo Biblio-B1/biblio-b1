@@ -34,17 +34,17 @@ export function isAlgoC(s: { name: string; slug: string }): boolean {
   return n.includes("algo") && /(^|[^a-z])c([^a-z+#]|$)/.test(n);
 }
 
-/** Les QCM de chaque matière : le QCM complet d'abord (principal), puis ceux des modules. */
+/** Les QCM de chaque matière : le premier QCM complet est l'épingle principale, puis les autres. */
 const QCM_PINS: TrainingPin[] = QCM_SETS.flatMap((set) =>
   set.quizzes.map(
-    (z): TrainingPin => ({
+    (z, i): TrainingPin => ({
       id: z.id,
       title: z.module === null ? `QCM ${z.title}` : `QCM ${z.title}`,
       description: z.module === null ? `${z.questions.length} questions, corrigées et expliquées` : `${z.questions.length} questions · ${z.description}`,
       href: qcmHref(z.id),
       icon: z.module === null ? "🎯" : "📝",
       action: z.module === null ? "S'entraîner" : "Faire le QCM",
-      headline: z.module === null,
+      headline: i === 0 && z.module === null,
       englishGroup: set.englishGroup,
       until: set.until,
       matches: set.matches,

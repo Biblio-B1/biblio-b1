@@ -137,13 +137,19 @@ describe("QCM d'anglais, groupe avancé 2", () => {
     },
   ];
 
-  it("un seul QCM complet de 22 questions couvrant les 4 documents", () => {
-    expect(ENGLISH_ADV2_QCM.quizzes).toHaveLength(1);
-    const z = ENGLISH_ADV2_QCM.quizzes[0];
-    expect(z.module).toBeNull();
-    expect(z.questions).toHaveLength(22);
-    expect(new Set(z.questions.map((x) => x.topic)).size).toBe(4);
-    expect(setOfQuiz(z.id)?.id).toBe("anglais-avance-gr2");
+  it("3 QCM complets de 25 questions, chacun couvrant les 4 documents, sans question en double", () => {
+    expect(ENGLISH_ADV2_QCM.quizzes.map((z) => z.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
+    const texts = new Set<string>();
+    for (const z of ENGLISH_ADV2_QCM.quizzes) {
+      expect(z.module).toBeNull();
+      expect(z.questions, z.id).toHaveLength(25);
+      expect(new Set(z.questions.map((x) => x.topic)).size, z.id).toBe(4);
+      for (const x of z.questions) {
+        expect(texts.has(x.q), x.q).toBe(false);
+        texts.add(x.q);
+      }
+      expect(setOfQuiz(z.id)?.id).toBe("anglais-avance-gr2");
+    }
     expect(findSet("anglais-avance-gr2")).toBe(ENGLISH_ADV2_QCM);
     expect(qcmSetHref("infra-data")).toBe("/training/qcm?set=infra-data");
   });
@@ -158,7 +164,7 @@ describe("QCM d'anglais, groupe avancé 2", () => {
   it("épinglé dans la matière d'anglais, seulement pour ce groupe", async () => {
     const { pinsFor } = await import("@/lib/training-pins");
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
-    expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle"]);
+    expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
     expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
     expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst", "en-adv2-controle"]);
     expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst"]);
@@ -195,7 +201,7 @@ describe("entraînement de maths et fin d'épinglage", async () => {
     expect(pinsFor(infra, null, "2026-12-16")).toHaveLength(9);
     expect(pinsFor(infra, null, "2026-12-17")).toEqual([]);
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais" };
-    expect(pinsFor(english, null, "2026-12-15").map((p) => p.id)).toEqual(["en-adv2-controle"]);
+    expect(pinsFor(english, null, "2026-12-15").map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
     expect(pinsFor(english, null, "2026-12-16")).toEqual([]);
     expect(pinsFor(undefined, null, "2026-12-20").map((p) => p.id)).toEqual(["codex-c"]);
   });

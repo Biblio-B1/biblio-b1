@@ -1,10 +1,11 @@
-// QCM d'anglais, groupe « Anglais avancé Gr2 » : contrôle de 22 questions sur les 4 documents
-// du cours (What Is A Computer System, The Evolution of Computers, The Role of Computer Science in
-// Modern Engineering, Describing Systems). Questions et explications en anglais, comme le cours.
+// QCM d'anglais, groupe « Anglais avancé Gr2 » : 3 QCM de 25 questions sur les 4 documents du cours
+// (What Is A Computer System, The Evolution of Computers, The Role of Computer Science in Modern
+// Engineering, Describing Systems), pour préparer le QCM de 22 questions. Chaque QCM couvre les
+// 4 documents avec des questions différentes. Questions et explications en anglais, comme le cours.
 import type { Qcm, QcmQuestion } from "./types";
 
 type Choices = QcmQuestion["choices"];
-const q = (id: string, topic: string, text: string, choices: Choices, answers: number[], explanation: string): QcmQuestion => ({
+export const q = (id: string, topic: string, text: string, choices: Choices, answers: number[], explanation: string): QcmQuestion => ({
   id,
   topic,
   q: text,
@@ -13,17 +14,18 @@ const q = (id: string, topic: string, text: string, choices: Choices, answers: n
   explanation,
 });
 
-const SYSTEM = "What Is A Computer System";
-const EVOLUTION = "The Evolution of Computers";
-const ENGINEERING = "Computer Science in Engineering";
-const GST = "Describing Systems (C1)";
+export const SYSTEM = "What Is A Computer System";
+export const EVOLUTION = "The Evolution of Computers";
+export const ENGINEERING = "Computer Science in Engineering";
+export const GST = "Describing Systems (C1)";
 
-export const ENGLISH_ADV2_TEST: Qcm = {
+/** QCM 1 (garde l'adresse déjà partagée sur le canal : ?id=en-adv2-controle). */
+export const ENGLISH_ADV2_QCM1: Qcm = {
   id: "en-adv2-controle",
   module: null,
-  title: "Contrôle d'anglais · Computer systems & engineering",
-  short: "Anglais avancé Gr2 · contrôle",
-  description: "22 questions en anglais sur les 4 documents : computer systems, evolution of computers, computer science in engineering, systems theory.",
+  title: "QCM d'anglais 1 · Computer systems & engineering",
+  short: "Anglais avancé Gr2 · QCM 1",
+  description: "25 questions en anglais sur les 4 documents : définitions, générations d'ordinateurs, vocabulaire du texte d'ingénierie, systems theory.",
   questions: [
     // --- What Is A Computer System -------------------------------------------------------------
     q(
@@ -269,6 +271,35 @@ export const ENGLISH_ADV2_TEST: Qcm = {
       ],
       [1],
       "Cybernetics, complexity theory and systems dynamics study how feedback loops regulate behavior over time and how small changes can have large, unpredictable effects.",
+    ),
+    q(
+      "en23",
+      SYSTEM,
+      "In the vocabulary exercise, which word means “a component such as memory or processing power”?",
+      ["Input", "Output", "Resource", "Interface"],
+      [2],
+      "Resource = a component such as memory or processing power. Input = information sent into a system; output = a result; interface = a connection point.",
+    ),
+    q(
+      "en24",
+      EVOLUTION,
+      "How were input and output handled on first-generation computers?",
+      ["With keyboards and screens", "With punched cards and paper tape", "With a mouse and a printer", "By voice recognition"],
+      [1],
+      "First-generation computers handled input and output using punched cards and paper tape.",
+    ),
+    q(
+      "en25",
+      GST,
+      "Which examples of emergence are given in the text? (plusieurs réponses)",
+      [
+        "Intelligence emerging from the interaction of neurons in the brain",
+        "Global network performance emerging from interactions between servers",
+        "A single transistor switching on and off",
+        "A keyboard sending a character",
+      ],
+      [0, 1],
+      "The text gives two examples: intelligence from interacting neurons, and network performance from interacting servers in a distributed system.",
     ),
   ],
 };
