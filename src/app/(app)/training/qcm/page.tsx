@@ -25,14 +25,16 @@ function BestBadge({ best }: { best: BestScore | null | undefined }) {
   );
 }
 
-function QuizCard({ quiz, best }: { quiz: Qcm; best: BestScore | null | undefined }) {
+function QuizCard({ quiz, best, label }: { quiz: Qcm; best: BestScore | null | undefined; label: string }) {
   return (
     <li>
       <Link
         href={qcmHref(quiz.id)}
         className="flex h-full flex-col gap-2 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-ink-3"
       >
-        <span className="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">Module {quiz.module}</span>
+        <span className="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">
+          {label} {quiz.module}
+        </span>
         <span className="text-[15px] leading-snug font-semibold text-ink">{quiz.title.replace(/^Module \d+ · /, "")}</span>
         <span className="line-clamp-2 text-[13.5px] text-ink-2">{quiz.description}</span>
         <span className="mt-auto flex items-center justify-between gap-2 pt-1">
@@ -49,6 +51,7 @@ function SetSection({ set, color, bests, single }: { set: QcmSet; color?: string
   const complete = set.quizzes.filter((z) => z.module === null);
   const modules = set.quizzes.filter((z) => z.module !== null);
   const Title = single ? "p" : "h2";
+  const part = set.partLabel ?? "Module";
   return (
     <section className="flex flex-col gap-3" aria-label={set.subjectLabel}>
       {!single && (
@@ -69,7 +72,7 @@ function SetSection({ set, color, bests, single }: { set: QcmSet; color?: string
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[12px] font-semibold tracking-wide text-ink-3 uppercase">
-              {modules.length ? "QCM complet · tous les modules" : `QCM complet · ${z.questions.length} questions`}
+              {!modules.length ? `QCM complet · ${z.questions.length} questions` : set.partLabel ? `QCM complet · ${z.questions.length} questions, toutes les parties` : "QCM complet · tous les modules"}
             </span>
             <span className="block text-[18px] font-semibold text-ink">{z.title}</span>
             <span className="block text-[13.5px] text-ink-2">{z.description}</span>
@@ -77,15 +80,15 @@ function SetSection({ set, color, bests, single }: { set: QcmSet; color?: string
               <BestBadge best={bests[z.id]} />
             </span>
           </span>
-          <span className="btn btn-primary h-10 shrink-0 self-start px-5 sm:self-center">{modules.length ? "S'entraîner au DST" : "Commencer"}</span>
+          <span className="btn btn-primary h-10 shrink-0 self-start px-5 sm:self-center">{modules.length ? (set.completeAction ?? "S'entraîner au DST") : "Commencer"}</span>
         </Link>
       ))}
       {modules.length > 0 && (
         <>
-          <h3 className="mt-2 text-base font-semibold">Un QCM par module</h3>
+          <h3 className="mt-2 text-base font-semibold">Un QCM par {part.toLowerCase()}</h3>
           <ul className="grid gap-3 sm:grid-cols-2">
             {modules.map((z) => (
-              <QuizCard key={z.id} quiz={z} best={bests[z.id]} />
+              <QuizCard key={z.id} quiz={z} best={bests[z.id]} label={part} />
             ))}
           </ul>
         </>
@@ -98,7 +101,8 @@ function Hub({ sets, single, subjectFor }: { sets: QcmSet[]; single: QcmSet | un
   const [bests, setBests] = useState<Record<string, BestScore | null>>({});
   useEffect(() => setBests(Object.fromEntries(QCM_SETS.flatMap((x) => x.quizzes).map((z) => [z.id, readBest(z.id)]))), []);
   const shown = single ? [single] : sets;
-  const total = shown.reduce((n, x) => n + x.quizzes.reduce((m, z) => m + z.questions.length, 0), 0);
+  // Questions différentes (un grand QCM de révision peut reprendre celles des QCM par partie).
+  const total = new Set(shown.flatMap((x) => x.quizzes.flatMap((z) => z.questions))).size;
   const count = shown.reduce((n, x) => n + x.quizzes.length, 0);
   const back = single ? subjectFor(single) : undefined;
 

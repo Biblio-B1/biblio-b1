@@ -5,6 +5,7 @@ import { isEnglishSubject } from "@/lib/homework-rules";
 import { ENGLISH_ADV2_QCM1 } from "./english-adv2";
 import { ENGLISH_ADV2_QCM2, ENGLISH_ADV2_QCM3 } from "./english-adv2-more";
 import { INFRA_DATA_QCM } from "./infra-data";
+import { LINUX_QCM } from "./linux-ia";
 import type { Qcm, QcmSet } from "./types";
 
 /** Anglais, groupe avancé 2 : 3 QCM de 25 questions sur les documents du cours (contrôle de 22 questions). */
@@ -18,7 +19,7 @@ export const ENGLISH_ADV2_QCM: QcmSet = {
   quizzes: [ENGLISH_ADV2_QCM1, ENGLISH_ADV2_QCM2, ENGLISH_ADV2_QCM3],
 };
 
-export const QCM_SETS: QcmSet[] = [INFRA_DATA_QCM, ENGLISH_ADV2_QCM];
+export const QCM_SETS: QcmSet[] = [INFRA_DATA_QCM, ENGLISH_ADV2_QCM, LINUX_QCM];
 
 export function findSet(id: string | null | undefined): QcmSet | undefined {
   return QCM_SETS.find((s) => s.id === id);

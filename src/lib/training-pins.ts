@@ -67,7 +67,7 @@ export const TRAINING_PINS: TrainingPin[] = [
   {
     id: MATHS_DST.id,
     title: MATHS_DST.title,
-    description: `${exerciseCount(MATHS_DST)} exercices corrigés pas à pas, tirés des cours et TP`,
+    description: `DST blanc + ${exerciseCount(MATHS_DST) - MATHS_DST.chapters[0].exercises.length} exercices corrigés : Karnaugh, fonctions, logarithmes, avec cours rapide`,
     href: "/training/maths",
     icon: "🧮",
     action: "S'entraîner",

@@ -1,13 +1,15 @@
 "use client";
 
-// Entraînement au DST de mathématiques : exercices par chapitre (pas un QCM). Pour chacun, un indice,
-// la correction détaillée, et une auto-évaluation « Réussi / À revoir » gardée dans le navigateur.
+// Entraînement au DST de mathématiques : un DST blanc de 5 exercices puis des exercices par chapitre
+// (pas un QCM). Pour chacun, un cours rapide (avec le lien vers le cours complet dans Biblio), un
+// indice, la correction détaillée, et une auto-évaluation « Réussi / À revoir » gardée dans le navigateur.
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { listSubjects } from "@/lib/api/library";
 import { useData } from "@/lib/api/use-data";
 import { daysBetween, todayKeyInParis } from "@/lib/calendar-view";
-import { exerciseCount, MATHS_DST, type MathExercise } from "@/lib/revision/maths-dst";
+import { exerciseCount, lessonFor, MATHS_DST, type MathExercise, type MathLesson } from "@/lib/revision/maths-dst";
+import { docHref } from "@/lib/routes";
 
 type Mark = "ok" | "review";
 const KEY = `bb1-revision:${MATHS_DST.id}`;
@@ -29,7 +31,27 @@ function writeMarks(m: Record<string, Mark>) {
 
 const LEVELS = { 1: "★", 2: "★★", 3: "★★★" } as const;
 
-function ExerciseCard({ ex, chapterId, mark, onMark }: { ex: MathExercise; chapterId: string; mark?: Mark; onMark: (m: Mark | null) => void }) {
+function LessonPanel({ lesson }: { lesson: MathLesson }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-line bg-sunken p-3.5">
+      <p className="text-[13px] font-semibold text-ink">📘 Cours rapide · {lesson.title}</p>
+      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[14px] leading-relaxed text-ink">
+        {lesson.points.map((p, i) => (
+          <li key={i}>{p}</li>
+        ))}
+      </ul>
+      {lesson.doc && (
+        <Link href={docHref(lesson.doc.id)} className="self-start text-[13.5px] font-medium text-ink underline underline-offset-2 hover:text-ink-2">
+          Ouvrir le cours complet : {lesson.doc.title}
+          {lesson.doc.where ? ` (${lesson.doc.where})` : ""} →
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function ExerciseCard({ ex, chapterId, lesson, mark, onMark }: { ex: MathExercise; chapterId: string; lesson?: MathLesson; mark?: Mark; onMark: (m: Mark | null) => void }) {
+  const [course, setCourse] = useState(false);
   const [hint, setHint] = useState(false);
   const [solution, setSolution] = useState(false);
   const key = `${chapterId}-${ex.id}`;
@@ -53,6 +75,11 @@ function ExerciseCard({ ex, chapterId, mark, onMark }: { ex: MathExercise; chapt
       <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{ex.statement}</p>
 
       <div className="flex flex-wrap gap-2">
+        {lesson && (
+          <button type="button" className="btn h-9" aria-expanded={course} onClick={() => setCourse(!course)}>
+            {course ? "Masquer le cours" : "📘 Cours"}
+          </button>
+        )}
         {ex.hint && (
           <button type="button" className="btn h-9" aria-expanded={hint} onClick={() => setHint(!hint)}>
             {hint ? "Masquer l'indice" : "Indice"}
@@ -63,6 +90,7 @@ function ExerciseCard({ ex, chapterId, mark, onMark }: { ex: MathExercise; chapt
         </button>
       </div>
 
+      {course && lesson && <LessonPanel lesson={lesson} />}
       {hint && ex.hint && <p className="rounded-md border border-line bg-sunken px-3 py-2 text-[14px] text-ink-2">💡 {ex.hint}</p>}
 
       {solution && (
@@ -131,7 +159,7 @@ export default function MathsTrainingPage() {
           {set.title}
         </h1>
         <p className="text-ink-2">
-          {set.subjectLabel} · {total} exercices corrigés, tirés des cours, TP et séries d&apos;exercices de la matière.
+          {set.subjectLabel} · un DST blanc de 5 exercices puis {total - set.chapters[0].exercises.length} exercices par chapitre, tous corrigés. Le DST porte sur Karnaugh (en problème), les fonctions et les logarithmes : chaque exercice a un bouton « Cours » pour revoir la méthode.
         </p>
       </header>
 
@@ -179,7 +207,7 @@ export default function MathsTrainingPage() {
             </div>
             <ol className="flex flex-col gap-3">
               {exercises.map((ex) => (
-                <ExerciseCard key={ex.id} ex={ex} chapterId={c.id} mark={marks[`${c.id}-${ex.id}`]} onMark={(m) => mark(`${c.id}-${ex.id}`, m)} />
+                <ExerciseCard key={ex.id} ex={ex} chapterId={c.id} lesson={lessonFor(set, c, ex)} mark={marks[`${c.id}-${ex.id}`]} onMark={(m) => mark(`${c.id}-${ex.id}`, m)} />
               ))}
             </ol>
           </section>
