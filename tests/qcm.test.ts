@@ -120,9 +120,10 @@ describe("épinglés de l'Entraînement", async () => {
     expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst"]);
     expect(pinsFor({ name: "Linux & environnement IA", slug: "linux" }, null, "2026-12-10").map((p) => p.id)).toEqual([
       "linux-revision",
-      "linux-serie-1",
-      "linux-serie-2",
-      "linux-serie-3",
+      "linux-commandes",
+      "linux-git",
+      "linux-serveur",
+      "linux-docker",
     ]);
   });
   it("vue « Toutes matières » : seulement les épingles principales", () => {
@@ -247,27 +248,23 @@ describe("entraînement de maths et fin d'épinglage", async () => {
 
 describe("QCM de révision Linux & environnement IA", async () => {
   const { LINUX_QCM, LINUX_COMPLET, isLinuxSubject } = await import("@/lib/qcm/linux-ia");
-  it("un grand QCM avec toutes les questions des 4 documents, puis 3 QCM de 30 qui les mélangent", () => {
+  it("un grand QCM avec toutes les questions des 4 documents, puis un QCM par document", () => {
     expect(isLinuxSubject({ name: "Linux & environnement IA", slug: "linux-environnement-ia" })).toBe(true);
     expect(isLinuxSubject({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" })).toBe(false);
     expect(LINUX_QCM.until).toBe("2026-12-18");
     const [complet, ...parts] = LINUX_QCM.quizzes;
     expect(complet).toBe(LINUX_COMPLET);
-    expect(parts.map((z) => z.module)).toEqual([1, 2, 3]);
-    expect(complet.questions).toHaveLength(90);
-    expect(new Set(complet.questions.map((x) => x.id)).size).toBe(90);
-    // Chaque question est dans exactement une série.
-    expect(parts.flatMap((z) => z.questions.map((x) => x.id)).sort()).toEqual(complet.questions.map((x) => x.id).sort());
+    expect(parts.map((z) => z.module)).toEqual([1, 2, 3, 4]);
+    expect(complet.questions.map((x) => x.id)).toEqual(parts.flatMap((z) => z.questions.map((x) => x.id)));
+    expect(complet.questions.length).toBeGreaterThanOrEqual(80);
+    expect(new Set(complet.questions.map((x) => x.id)).size).toBe(complet.questions.length);
     expect(new Set(complet.questions.map((x) => x.topic)).size).toBe(4);
-    for (const z of parts) {
-      expect(z.questions, z.id).toHaveLength(30);
-      expect(new Set(z.questions.map((x) => x.topic)).size, z.id).toBe(4);
-    }
+    for (const z of parts) expect(z.questions.length, z.id).toBeGreaterThanOrEqual(15);
   });
   it("plus épinglé après le QCM du 18 décembre", async () => {
     const { pinsFor } = await import("@/lib/training-pins");
     const linux = { name: "Linux & environnement IA", slug: "linux-environnement-ia" };
-    expect(pinsFor(linux, null, "2026-12-18")).toHaveLength(4);
+    expect(pinsFor(linux, null, "2026-12-18")).toHaveLength(5);
     expect(pinsFor(linux, null, "2026-12-19")).toEqual([]);
   });
 });

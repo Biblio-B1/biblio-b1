@@ -1,7 +1,7 @@
 // QCM de révision de la matière « Linux & environnement IA » (QCM du 18 décembre 2026), d'après les
 // documents du cours : fiche récap des commandes Linux, fiche récap Git / GitHub / VS Code, TP 2
 // (serveur Linux : nginx, IP, nom de domaine, journaux, script de déploiement) et TP 3 (Docker).
-// 3 QCM de 30 questions qui mélangent les 4 documents, et un grand QCM de révision qui reprend les 90.
+// Un QCM par document, et un grand QCM de révision qui reprend toutes les questions.
 import type { Qcm, QcmQuestion, QcmSet } from "./types";
 
 type Choices = QcmQuestion["choices"];
@@ -48,6 +48,7 @@ const COMMANDES: QcmQuestion[] = [
   q("cmd-19", CMD, "Dans nano, comment enregistre-t-on le fichier ?", ["Ctrl + S", "Ctrl + O puis Entrée", "Ctrl + X", "Échap puis :w"], [1], "Dans nano, ^ signifie Ctrl : Ctrl + O puis Entrée enregistre, Ctrl + X quitte."),
   q("cmd-20", CMD, "Dans nano, que fait Ctrl + X ?", ["Coupe la ligne", "Quitte (en proposant d'enregistrer si besoin)", "Cherche un mot", "Colle"], [1], "Ctrl + X quitte nano ; Ctrl + K coupe la ligne, Ctrl + U colle, Ctrl + W cherche."),
   q("cmd-21", CMD, "Quelles astuces du terminal sont vraies (plusieurs réponses) ?", ["Tab complète les noms de fichiers", "La flèche Haut rappelle la commande précédente", "man ls affiche l'aide de ls (q pour quitter)", "Ctrl + Z annule la dernière commande"], [0, 1, 2], "Tab complète, flèche Haut rappelle la commande précédente, man affiche l'aide. Ctrl + Z n'annule pas une commande."),
+  q("cmd-22", CMD, "Quelle commande sert à créer un dossier ?", ["touch", "mkdir", "cd", "nano"], [1], "mkdir (make directory) crée un dossier ; touch crée un fichier vide."),
 ];
 
 const GIT_VSCODE: QcmQuestion[] = [
@@ -82,6 +83,7 @@ const SERVEUR: QcmQuestion[] = [
   q("srv-11", SRV, "La copie vers /var/www/html répond « Permission denied ». Que manque-t-il ?", ["sudo devant cp", "L'option -r", "Un git pull", "Le nom de domaine"], [0], "/var/www/html est un dossier système : il faut sudo cp …"),
   q("srv-12", SRV, "Le site s'affiche sans couleurs. Pourquoi ?", ["nginx est arrêté", "style.css n'a pas été copié", "L'IP est fausse", "Le port est fermé"], [1], "Sans style.css dans /var/www/html, la page s'affiche sans mise en forme."),
   q("srv-13", SRV, "Quelle commande affiche l'adresse IP du serveur ?", ["ip --show", "hostname -I", "curl ip", "ls /ip"], [1], "hostname -I affiche les adresses IP de la machine ; on prend la première."),
+  q("srv-14", SRV, "À quoi sert une adresse IP ?", ["À chiffrer les données", "À identifier une machine sur un réseau, comme une adresse postale", "À nommer un fichier", "À accélérer le site"], [1], "Chaque machine a une adresse IP ; les navigateurs contactent les serveurs grâce à elle."),
   q("srv-15", SRV, "Qu'est-ce qu'un nom de domaine (comme google.com) ?", ["Un nom facile à retenir rattaché à une adresse IP", "Une adresse IP chiffrée", "Le nom d'un fichier HTML", "Un mot de passe"], [0], "Un nom de domaine remplace une adresse IP difficile à retenir. Sur Internet, c'est le DNS qui fait le lien."),
   q("srv-16", SRV, "Quel fichier permet, sur une machine, de rattacher un nom à une adresse IP à la main ?", ["/var/www/html/index.html", "/etc/hosts", "/var/log/nginx/access.log", "~/.bashrc"], [1], "On ajoute une ligne « IP nom » dans /etc/hosts, par exemple 127.0.0.1 mon-equipe.test."),
   q("srv-17", SRV, "Que signifie l'adresse 127.0.0.1 ?", ["Le serveur de Google", "Cette machine (la machine elle-même)", "Le routeur de l'école", "Une adresse invalide"], [1], "127.0.0.1 veut dire « cette machine » : mon-equipe.test pointe donc vers le serveur local."),
@@ -130,26 +132,41 @@ const DOCKER_Q: QcmQuestion[] = [
 
 const intro = (n: number, what: string) => `${n} questions sur ${what}`;
 
-const ALL = [...COMMANDES, ...GIT_VSCODE, ...SERVEUR, ...DOCKER_Q];
+export const LINUX_CMD: Qcm = {
+  id: "linux-commandes",
+  module: 1,
+  title: "Commandes de base Linux",
+  short: "Linux · commandes",
+  description: intro(COMMANDES.length, "pwd, ls, cd, chemins, mkdir, touch, cp, rm, nano"),
+  questions: COMMANDES,
+};
 
-/**
- * Les 90 questions en 3 QCM de 30 qui mélangent les 4 documents dans les mêmes proportions : chaque
- * document est distribué en tournant (1re question → série 1, 2e → série 2, 3e → série 3, …). Le
- * décalage du TP 2 équilibre les séries (25 questions de serveur et 29 de Docker).
- */
-const series = (k: number): QcmQuestion[] =>
-  [COMMANDES, GIT_VSCODE, SERVEUR, DOCKER_Q].flatMap((doc, d) => doc.filter((_, i) => (i + (d === 2 ? 2 : 0)) % 3 === k));
+export const LINUX_GIT: Qcm = {
+  id: "linux-git",
+  module: 2,
+  title: "Git, GitHub et VS Code",
+  short: "Linux · Git",
+  description: intro(GIT_VSCODE.length, "l'installation, git config, init, add, commit, branch, remote, push"),
+  questions: GIT_VSCODE,
+};
 
-const serie = (k: number): Qcm => ({
-  id: `linux-serie-${k + 1}`,
-  module: k + 1,
-  title: `Série ${k + 1} · Linux & environnement IA`,
-  short: `Linux · série ${k + 1}`,
-  description: intro(series(k).length, "les commandes Linux, Git / GitHub / VS Code, le serveur Linux (TP 2) et Docker (TP 3)"),
-  questions: series(k),
-});
+export const LINUX_SERVEUR: Qcm = {
+  id: "linux-serveur",
+  module: 3,
+  title: "TP 2 · Serveur Linux",
+  short: "Linux · serveur",
+  description: intro(SERVEUR.length, "WSL / Multipass, sudo, apt, nginx, IP, /etc/hosts, journaux, script de déploiement"),
+  questions: SERVEUR,
+};
 
-export const LINUX_SERIES: Qcm[] = [serie(0), serie(1), serie(2)];
+export const LINUX_DOCKER: Qcm = {
+  id: "linux-docker",
+  module: 4,
+  title: "TP 3 · Docker",
+  short: "Linux · Docker",
+  description: intro(DOCKER_Q.length, "conteneur, image, docker run / ps / exec / logs, ports, Dockerfile, build"),
+  questions: DOCKER_Q,
+};
 
 /** Le grand QCM de révision : toutes les questions des 4 documents. */
 export const LINUX_COMPLET: Qcm = {
@@ -158,7 +175,7 @@ export const LINUX_COMPLET: Qcm = {
   title: "Révision complète Linux & environnement IA",
   short: "Linux · révision complète",
   description: "Toutes les questions des 4 documents du cours : commandes Linux, Git / GitHub / VS Code, serveur Linux (TP 2) et Docker (TP 3).",
-  questions: ALL,
+  questions: [...COMMANDES, ...GIT_VSCODE, ...SERVEUR, ...DOCKER_Q],
 };
 
 export const LINUX_QCM: QcmSet = {
@@ -167,7 +184,7 @@ export const LINUX_QCM: QcmSet = {
   matches: isLinuxSubject,
   // QCM du 18 décembre 2026.
   until: "2026-12-18",
-  partLabel: "Série",
+  partLabel: "Partie",
   completeAction: "Réviser tout",
-  quizzes: [LINUX_COMPLET, ...LINUX_SERIES],
+  quizzes: [LINUX_COMPLET, LINUX_CMD, LINUX_GIT, LINUX_SERVEUR, LINUX_DOCKER],
 };
