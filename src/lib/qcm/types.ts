@@ -4,6 +4,8 @@ export type QcmQuestion = {
   /** Identifiant stable dans son QCM (sert à la revue des erreurs). */
   id: string;
   q: string;
+  /** Code ou schéma affiché sous l'énoncé, en police à chasse fixe. */
+  code?: string;
   choices: [string, string, string, string];
   /** Index (0 à 3) des bonnes réponses. Plus d'une : question à réponses multiples. */
   answers: number[];

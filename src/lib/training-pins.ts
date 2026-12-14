@@ -4,7 +4,9 @@
 // Une épingle réservée à un groupe d'anglais n'est montrée qu'à ce groupe.
 import type { ScheduleEvent } from "@/lib/calendar-view";
 import { todayKeyInParis } from "@/lib/calendar-view";
+import { isAlgoC } from "@/lib/qcm/algo-c";
 import { isSetVisible, QCM_SETS, qcmHref } from "@/lib/qcm/sets";
+import { ALGO_C_DS } from "@/lib/revision/algo-c-ds";
 import { exerciseCount, MATHS_DST } from "@/lib/revision/maths-dst";
 
 export type TrainingPin = {
@@ -26,13 +28,8 @@ export type TrainingPin = {
   matches: (s: { name: string; slug: string }) => boolean;
 };
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-/** Algorithmique et programmation C. */
-export function isAlgoC(s: { name: string; slug: string }): boolean {
-  const n = fold(`${s.name} ${s.slug}`);
-  return n.includes("algo") && /(^|[^a-z])c([^a-z+#]|$)/.test(n);
-}
+/** Algorithmique et programmation C (défini avec ses QCM). */
+export { isAlgoC };
 
 /** Les QCM de chaque matière : le premier QCM complet est l'épingle principale, puis les autres. */
 const QCM_PINS: TrainingPin[] = QCM_SETS.flatMap((set) =>
@@ -63,6 +60,17 @@ export const TRAINING_PINS: TrainingPin[] = [
     action: "Ouvrir ↗",
     headline: true,
     matches: isAlgoC,
+  },
+  {
+    id: ALGO_C_DS.id,
+    title: ALGO_C_DS.title,
+    description: `DS blanc + ${exerciseCount(ALGO_C_DS) - ALGO_C_DS.chapters[0].exercises.length} exercices de code corrigés : tableaux 1D / 2D, fonctions, pointeurs, rand, pseudo-code`,
+    href: "/training/algo-c",
+    icon: "💻",
+    action: "S'entraîner",
+    headline: true,
+    until: ALGO_C_DS.examDate,
+    matches: ALGO_C_DS.matches,
   },
   {
     id: MATHS_DST.id,

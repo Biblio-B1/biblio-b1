@@ -113,10 +113,10 @@ describe("QCM : moteur", () => {
 
 describe("épinglés de l'Entraînement", async () => {
   const { pinsFor, TRAINING_PINS } = await import("@/lib/training-pins");
-  it("les 9 QCM sont épinglés dans leur matière, DST en premier ; CODEX C dans Algo C", () => {
+  it("les QCM sont épinglés dans leur matière, DST en premier ; CODEX C, DS de C et QCM de C dans Algo C", () => {
     const infra = pinsFor({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" });
     expect(infra.map((p) => p.id)).toEqual(["infra-dst", "infra-m1", "infra-m2", "infra-m3", "infra-m4", "infra-m5", "infra-m6", "infra-m7", "infra-m8"]);
-    expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c"]);
+    expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "c-revision", "c-variables", "c-conditions", "c-boucles", "c-tableaux-1d", "c-tableaux-2d", "c-fonctions", "c-pointeurs", "c-aleatoire", "c-organigrammes"]);
     expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst"]);
     expect(pinsFor({ name: "Linux & environnement IA", slug: "linux" }, null, "2026-12-10").map((p) => p.id)).toEqual([
       "linux-revision",
@@ -128,7 +128,16 @@ describe("épinglés de l'Entraînement", async () => {
   });
   it("vue « Toutes matières » : seulement les épingles principales", () => {
     // Groupe d'anglais inconnu (pas d'emploi du temps) : le QCM du groupe avancé 2 reste visible.
-    expect(pinsFor(undefined).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst", "en-adv2-controle", "linux-revision"]);
+    expect(pinsFor(undefined, null, "2026-12-14").map((p) => p.id)).toEqual([
+      "codex-c",
+      "algo-c-ds",
+      "maths-dst",
+      "infra-dst",
+      "en-adv2-controle",
+      "linux-revision",
+      "techaway-revision",
+      "c-revision",
+    ]);
     expect(new Set(TRAINING_PINS.map((p) => p.id)).size).toBe(TRAINING_PINS.length);
   });
 });
@@ -174,8 +183,8 @@ describe("QCM d'anglais, groupe avancé 2", () => {
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
     expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
     expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
-    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst", "en-adv2-controle", "linux-revision"]);
-    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "maths-dst", "infra-dst", "linux-revision"]);
+    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "infra-dst", "en-adv2-controle", "linux-revision", "techaway-revision", "c-revision"]);
+    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "infra-dst", "linux-revision", "techaway-revision", "c-revision"]);
   });
 });
 
@@ -233,7 +242,7 @@ describe("entraînement de maths et fin d'épinglage", async () => {
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais" };
     expect(pinsFor(english, null, "2026-12-15").map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
     expect(pinsFor(english, null, "2026-12-16")).toEqual([]);
-    expect(pinsFor(undefined, null, "2026-12-20").map((p) => p.id)).toEqual(["codex-c"]);
+    expect(pinsFor(undefined, null, "2026-12-20").map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "techaway-revision", "c-revision"]);
   });
 });
 
@@ -257,5 +266,41 @@ describe("QCM de révision Linux & environnement IA", async () => {
     const linux = { name: "Linux & environnement IA", slug: "linux-environnement-ia" };
     expect(pinsFor(linux, null, "2026-12-18")).toHaveLength(5);
     expect(pinsFor(linux, null, "2026-12-19")).toEqual([]);
+  });
+});
+
+describe("DS d'Algorithmique et programmation C", async () => {
+  const { ALGO_C_QCM, isAlgoC } = await import("@/lib/qcm/algo-c");
+  const { ALGO_C_DS } = await import("@/lib/revision/algo-c-ds");
+  const { exerciseCount } = await import("@/lib/revision/maths-dst");
+
+  it("reconnaît la matière, sans prendre le C++ ni les autres matières", () => {
+    expect(isAlgoC({ name: "Algorithmique et Prog C", slug: "algorithmique-et-prog-c" })).toBe(true);
+    expect(isAlgoC({ name: "Algorithmique C++", slug: "algo-cpp" })).toBe(false);
+    expect(isAlgoC({ name: "Mathématiques pour Info", slug: "maths" })).toBe(false);
+  });
+
+  it("QCM : le complet reprend toutes les questions des 9 parties, ids uniques, 4 propositions distinctes", () => {
+    const [complet, ...parts] = ALGO_C_QCM.quizzes;
+    expect(complet.module).toBeNull();
+    expect(parts).toHaveLength(9);
+    expect(complet.questions).toEqual(parts.flatMap((p) => p.questions));
+    expect(new Set(complet.questions.map((q) => q.id)).size).toBe(complet.questions.length);
+    for (const q of complet.questions) {
+      expect(new Set(q.choices).size, q.id).toBe(4);
+      expect(q.answers.length, q.id).toBeGreaterThan(0);
+      expect(q.answers.every((a) => a >= 0 && a <= 3), q.id).toBe(true);
+    }
+  });
+
+  it("exercices : un DS blanc puis des exercices par thème, tous corrigés avec un cours rapide", () => {
+    expect(ALGO_C_DS.chapters[0].exercises.every((e) => e.dst)).toBe(true);
+    expect(exerciseCount(ALGO_C_DS)).toBeGreaterThanOrEqual(30);
+    for (const c of ALGO_C_DS.chapters) {
+      for (const e of c.exercises) {
+        expect(e.solution.length, e.id).toBeGreaterThan(0);
+        expect(ALGO_C_DS.lessons[e.lesson ?? c.lesson], e.id).toBeDefined();
+      }
+    }
   });
 });

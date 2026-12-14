@@ -14,6 +14,8 @@ export type MathExercise = {
   /** Même forme qu'un exercice du DST. */
   dst?: boolean;
   statement: string;
+  /** Code ou pseudo-code de l'énoncé, en police à chasse fixe. */
+  code?: string;
   hint?: string;
   /** Correction, étape par étape. */
   solution: string[];
@@ -43,8 +45,8 @@ export type RevisionSet = {
   title: string;
   subjectLabel: string;
   matches: (s: { name: string; slug: string }) => boolean;
-  /** Date du contrôle (AAAA-MM-JJ) : épinglé jusqu'à ce jour inclus. */
-  examDate: string;
+  /** Date du contrôle (AAAA-MM-JJ) : épinglé jusqu'à ce jour inclus. Sans date : toujours épinglé. */
+  examDate?: string;
   lessons: Record<string, MathLesson>;
   chapters: MathChapter[];
 };

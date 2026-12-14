@@ -24,6 +24,11 @@ type Phase = "setup" | "play" | "done";
 
 const LETTERS = ["A", "B", "C", "D"];
 
+/** Code ou schéma d'une question, en police à chasse fixe (espaces et retours à la ligne gardés). */
+function CodeBlock({ code }: { code: string }) {
+  return <pre className="overflow-x-auto rounded-md border border-line bg-sunken p-3 font-mono text-[13.5px] leading-snug text-ink">{code}</pre>;
+}
+
 function KindBadge({ multiple }: { multiple: boolean }) {
   return (
     <span
@@ -77,7 +82,7 @@ function Choice({
       >
         {letter}
       </span>
-      <span className="min-w-0 flex-1 break-words">{text}</span>
+      <span className={`min-w-0 flex-1 break-words ${text.includes("\n") ? "font-mono text-[13.5px] whitespace-pre-wrap" : ""}`}>{text}</span>
       {revealed && good && <span className="shrink-0 text-[13px] font-semibold text-ok">✓ Bonne réponse</span>}
       {revealed && !good && checked && <span className="shrink-0 text-[13px] font-semibold text-danger">✗</span>}
     </button>
@@ -116,13 +121,14 @@ function Review({ questions, picks, onlyWrong }: { questions: SessionQuestion[];
               <KindBadge multiple={q.multiple} />
             </div>
             <p className="font-medium text-ink">{q.q}</p>
+            {q.code && <CodeBlock code={q.code} />}
             <ul className="flex flex-col gap-1 text-[14px]">
               {q.choices.map((c, k) => {
                 const good = q.answers.includes(k);
                 const picked = mine.includes(k);
                 if (!good && !picked) return null;
                 return (
-                  <li key={k} className={good ? "text-ok" : "text-danger"}>
+                  <li key={k} className={`${good ? "text-ok" : "text-danger"} ${c.includes("\n") ? "font-mono text-[13px] whitespace-pre-wrap" : ""}`}>
                     {good ? "✓" : "✗"} {LETTERS[k]}. {c}
                     {picked && <span className="text-ink-3"> (votre réponse)</span>}
                   </li>
@@ -333,6 +339,7 @@ export function QcmRunner({ quiz, color }: { quiz: Qcm; color?: string | null })
         <h2 className="text-[17px] leading-snug font-semibold text-ink" id="qcm-question">
           {current.q}
         </h2>
+        {current.code && <CodeBlock code={current.code} />}
         <div className="flex flex-col gap-2" role={current.multiple ? "group" : "radiogroup"} aria-labelledby="qcm-question">
           {current.choices.map((c, k) => (
             <Choice
