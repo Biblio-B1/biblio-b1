@@ -15,7 +15,6 @@ import { listHomeworks } from "@/lib/api/homeworks";
 import { listDocuments, listSubjects } from "@/lib/api/library";
 import { useData } from "@/lib/api/use-data";
 import { todayKeyInParis } from "@/lib/calendar-view";
-import { isInfraDataSubject } from "@/lib/qcm/infra-data";
 
 export default function Dashboard() {
   const { profile } = useAuth();
@@ -62,8 +61,8 @@ export default function Dashboard() {
 
       <UpcomingWork homeworks={homeworks} exams={exams} today={todayKeyInParis()} />
 
-      {/* Accès rapide aux QCM de révision, juste au-dessus de l'emploi du temps. */}
-      <QcmShortcut color={subjects.find(isInfraDataSubject)?.color} />
+      {/* Accès rapide aux révisions épinglées, juste au-dessus de l'emploi du temps. */}
+      <QcmShortcut subjects={subjects} />
 
       <section aria-labelledby="timetable-preview" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">

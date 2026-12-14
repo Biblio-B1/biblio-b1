@@ -117,7 +117,7 @@ describe("épinglés de l'Entraînement", async () => {
     const infra = pinsFor({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" });
     expect(infra.map((p) => p.id)).toEqual(["infra-dst", "infra-m1", "infra-m2", "infra-m3", "infra-m4", "infra-m5", "infra-m6", "infra-m7", "infra-m8"]);
     expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "c-revision", "c-variables", "c-conditions", "c-boucles", "c-tableaux-1d", "c-tableaux-2d", "c-fonctions", "c-pointeurs", "c-aleatoire", "c-organigrammes"]);
-    expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst"]);
+    expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
     expect(pinsFor({ name: "Linux & environnement IA", slug: "linux" }, null, "2026-12-10").map((p) => p.id)).toEqual([
       "linux-revision",
       "linux-commandes",
@@ -132,6 +132,7 @@ describe("épinglés de l'Entraînement", async () => {
       "codex-c",
       "algo-c-ds",
       "maths-dst",
+      "maths-site",
       "infra-dst",
       "en-adv2-controle",
       "linux-revision",
@@ -183,8 +184,8 @@ describe("QCM d'anglais, groupe avancé 2", () => {
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
     expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
     expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
-    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "infra-dst", "en-adv2-controle", "linux-revision", "techaway-revision", "c-revision"]);
-    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "infra-dst", "linux-revision", "techaway-revision", "c-revision"]);
+    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "infra-dst", "en-adv2-controle", "linux-revision", "techaway-revision", "c-revision"]);
+    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "infra-dst", "linux-revision", "techaway-revision", "c-revision"]);
   });
 });
 
@@ -234,7 +235,7 @@ describe("entraînement de maths et fin d'épinglage", async () => {
   });
 
   it("épinglé jusqu'au jour du contrôle inclus, plus du tout après (mais la page reste)", () => {
-    expect(pinsFor(maths, null, "2026-12-17").map((p) => p.id)).toEqual(["maths-dst"]);
+    expect(pinsFor(maths, null, "2026-12-17").map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
     expect(pinsFor(maths, null, "2026-12-18")).toEqual([]);
     const infra = { name: "Infrastructures et Systèmes pour la Data", slug: "infra" };
     expect(pinsFor(infra, null, "2026-12-16")).toHaveLength(9);

@@ -1,0 +1,235 @@
+/* Un cahier à petits carreaux : papier quadrillé, marge rouge, encre bleue.
+   En mode sombre, le même cahier devient un tableau noir. */
+:root {
+  --paper: #e4e8ef;
+  --grid: #e2e9f3;
+  --ink: #0e1626;
+  --ink-2: #333d50;
+  --ink-3: #5b6578;
+  --pen: #1a37b8;
+  --pen-soft: #d9e1fb;
+  --margin: #c22631;
+  --margin-soft: #f9dcde;
+  --ok: #146b3f;
+  --ok-soft: #d3eedd;
+  --rule: #c3cbd8;
+  --sheet: #ffffff;
+  --bar: #0e1626;
+  --tint: #eef2f8;
+  --ui: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --text: "Palatino Linotype", "Book Antiqua", Palatino, "Cambria Math", Georgia, serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --step: 24px; /* taille d'un carreau */
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--step) var(--step);
+  font: 17px/1.5 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--pen); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- barre du haut ---------- */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px;
+  padding: 10px max(20px, calc((100vw - 980px) / 2));
+  background: var(--bar);
+  border-bottom: 3px solid var(--margin);
+  font-family: var(--ui);
+}
+.brand { font-weight: 700; font-size: 19px; color: #fff; text-decoration: none; letter-spacing: -0.01em; }
+.top nav { display: flex; flex-wrap: wrap; gap: 2px; }
+.top nav a {
+  padding: 6px 12px; color: #c9d1e0; text-decoration: none; font-size: 15.5px;
+  border-bottom: 3px solid transparent;
+}
+.top nav a:hover { color: #fff; }
+.top nav a.on { color: #fff; border-bottom-color: #fff; font-weight: 600; }
+
+/* ---------- page ---------- */
+/* La feuille : une copie à petits carreaux avec sa marge rouge */
+main {
+  position: relative;
+  max-width: 960px; margin: 0 auto; padding: 30px 40px 44px 96px;
+  min-height: calc(100vh - 60px);
+  outline: none;
+}
+main::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 72px; width: 2px; background: var(--margin);
+}
+.foot { text-align: center; color: var(--ink-3); font: 14px var(--ui); padding: 0 20px 36px; }
+
+/* ---------- titres ---------- */
+h1, h2, h3, h4 { font-family: var(--ui); color: var(--ink); letter-spacing: -0.01em; }
+h1 { font-size: 34px; line-height: 1.1; margin: 0 0 8px; font-weight: 700; }
+h2 { font-size: 22px; line-height: 1.25; margin: 30px 0 6px; font-weight: 650; }
+h3 { font-size: 19px; line-height: 1.3; margin: 0; font-weight: 600; }
+h4 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+.lead { color: var(--ink-2); margin: 0 0 18px; max-width: 62ch; }
+.muted { color: var(--ink-3); font: 15px/1.5 var(--ui); }
+.source { color: var(--ink-3); font: 14.5px/1.5 var(--ui); margin: 0 0 20px; }
+
+/* Les numéros à gauche (exercices, étapes du sujet) */
+.in-margin {
+  position: absolute; left: -84px; width: 52px; text-align: right;
+  font: 700 22px/1.3 var(--ui); color: var(--margin);
+}
+
+/* ---------- accueil ---------- */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 8px 40px; align-items: end; margin-bottom: 12px; }
+.hero .countdown {
+  font: 700 clamp(84px, 14vw, 150px)/0.85 var(--ui); letter-spacing: -0.04em; color: var(--pen); margin: 0;
+  font-stretch: condensed; font-variation-settings: "wdth" 75;
+}
+.hero h1 { margin-bottom: 4px; }
+.hero p { margin: 0; color: var(--ink-2); }
+.progress { margin: 20px 0 0; padding: 14px 16px; background: var(--tint); }
+.progress-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font: 15.5px var(--ui); color: var(--ink-2); }
+.progress-head strong { color: var(--ink); font-size: 18px; }
+.squares { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 10px; }
+.squares a {
+  width: 21px; height: 21px; border: 1.5px solid var(--rule); background: var(--sheet); display: block;
+}
+.squares a.ok { background: var(--ok); border-color: var(--ok); }
+.squares a.review { background: var(--margin); border-color: var(--margin); }
+.squares a.blanc { border-color: var(--ink-3); }
+.squares a:hover { border-color: var(--pen); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font: 13.5px var(--ui); color: var(--ink-3); }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid var(--rule); }
+.legend i.ok { background: var(--ok); border-color: var(--ok); }
+.legend i.review { background: var(--margin); border-color: var(--margin); }
+
+.programme { list-style: none; padding: 0; margin: 0; }
+.programme li { position: relative; padding: 6px 0 7px; border-bottom: 1px solid var(--rule); }
+.programme li:last-child { border-bottom: 0; }
+.programme .in-margin { top: 6px; }
+.programme strong { font-family: var(--ui); font-weight: 600; }
+
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.paths a {
+  display: block; padding: 12px 14px 14px; margin-bottom: 10px; background: var(--tint); border-left: 4px solid var(--pen); color: inherit; text-decoration: none;
+}
+.paths a:hover h3 { color: var(--pen); }
+.paths p { margin: 4px 0 0; color: var(--ink-2); font-size: 16.5px; }
+.docs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 10px; }
+
+/* ---------- boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 15px;
+  border: 1.5px solid var(--ink); border-radius: 6px; background: var(--sheet); color: var(--ink);
+  font: 500 15px var(--ui); cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--pen-soft); }
+.btn.primary { background: var(--pen); border-color: var(--pen); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { min-height: 32px; padding: 0 11px; font-size: 14px; }
+.btn[aria-pressed="true"]:not([data-mark]) { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.btn[data-mark="ok"][aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn[data-mark="review"][aria-pressed="true"] { background: var(--margin); border-color: var(--margin); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Onglets de chapitre */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.chips a {
+  padding: 4px 12px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--sheet);
+  color: var(--ink-2); text-decoration: none; font: 14.5px/1.6 var(--ui);
+}
+.chips a:hover { border-color: var(--ink-3); color: var(--ink); }
+.chips a.on { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+label.check { display: inline-flex; gap: 10px; align-items: center; font: 15.5px var(--ui); color: var(--ink-2); margin: 0 0 8px; cursor: pointer; }
+label.check input { width: 18px; height: 18px; accent-color: var(--pen); }
+
+/* ---------- exercices ---------- */
+.chapter { margin-top: 8px; }
+.chapter > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.chapter > h2 .muted { font-weight: 400; }
+.ex { position: relative; padding: 14px 0 16px; border-top: 1px solid var(--rule); }
+.ex .in-margin { top: 14px; }
+.ex.ok .in-margin { color: var(--ok); }
+.ex-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 10px; }
+.level { font: 14px var(--ui); color: var(--ink-3); }
+.tag { font: 600 13px var(--ui); padding: 1px 8px; border-radius: 4px; background: var(--pen-soft); color: var(--pen); }
+.state { margin-left: auto; font: 600 14.5px var(--ui); }
+.state.ok { color: var(--ok); }
+.state.review { color: var(--margin); }
+.statement { white-space: pre-line; margin: 0 0 12px; max-width: 70ch; }
+.locked { margin: 0; font: italic 16px var(--text); color: var(--ink-3); }
+
+.panel { margin-top: 10px; padding: 12px 16px; font-size: 16.5px; max-width: 74ch; }
+.panel ol, .panel ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.panel.hint { background: var(--pen-soft); border-left: 4px solid var(--pen); }
+.panel.hint strong { font-family: var(--ui); color: var(--pen); }
+.panel.course { background: var(--tint); border: 0; border-left: 4px solid var(--pen); }
+.panel.solution { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+.panel.solution h4 { color: var(--ok); }
+.panel .mark-row { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--rule); }
+pre {
+  margin: 6px 0; padding: 12px 14px; overflow-x: auto; background: var(--sheet); border: 1.5px solid var(--rule);
+  font: 15px/1.5 var(--mono); color: var(--ink);
+}
+li.pre { list-style: none; margin-left: -22px; }
+
+/* ---------- cours ---------- */
+.lesson { position: relative; padding: 18px 0 20px; border-top: 3px solid var(--ink); scroll-margin-top: 80px; }
+.lesson > h2 { margin-top: 0; }
+.lesson ul { padding-left: 22px; display: grid; gap: 8px; max-width: 70ch; }
+.example { margin-top: 18px; padding: 14px 18px; background: var(--pen-soft); border-left: 4px solid var(--pen); max-width: 74ch; }
+.example > strong { font-family: var(--ui); color: var(--pen); }
+.example ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 4px; }
+.more { margin: 14px 0 0; font: 15.5px var(--ui); color: var(--ink-2); }
+
+/* ---------- DST blanc ---------- */
+.sticky-tools {
+  position: sticky; top: 62px; z-index: 5; margin: 0 -40px 8px -96px; padding: 10px 40px 10px 96px; background: var(--tint);
+  border-bottom: 1.5px solid var(--rule);
+}
+.timer { font: 600 30px/1 var(--ui); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; margin-right: 8px; }
+.spacer { flex: 1; }
+
+/* ---------- formulaire ---------- */
+.formulaire h2 { margin-top: 26px; }
+.formulaire table { width: 100%; border-collapse: collapse; font-size: 17px; margin-top: 8px; }
+.formulaire th, .formulaire td { border-bottom: 1px solid var(--rule); padding: 8px 12px 8px 0; text-align: left; vertical-align: top; }
+.formulaire th { font: 600 15px var(--ui); color: #fff; background: var(--bar); border-bottom: 0; }
+.formulaire td:first-child { white-space: nowrap; font-family: var(--ui); font-size: 16px; color: var(--ink-2); padding-right: 24px; }
+.formulaire .pow td, .formulaire .pow th { text-align: center; padding-right: 4px; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+.formulaire p { max-width: 70ch; }
+
+/* ---------- petits écrans ---------- */
+@media (max-width: 720px) {
+  body { font-size: 17px; }
+  main { padding: 24px 16px 40px 52px; }
+  main::before { left: 38px; }
+  .in-margin { left: -50px; width: 32px; font-size: 17px; }
+  h1 { font-size: 32px; }
+  .hero { grid-template-columns: 1fr; }
+  .paths { grid-template-columns: 1fr; }
+  .sticky-tools { margin: 0 -16px 8px -52px; padding: 10px 16px 10px 52px; top: 96px; }
+  .formulaire td:first-child { white-space: normal; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel:not([hidden]) { animation: open 0.18s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media print {
+  .top, .foot, .btn, .chips, .sticky-tools, label.check { display: none !important; }
+  body { background: #fff; }
+  main { box-shadow: none; margin: 0; }
+  .lesson, .ex, tr { break-inside: avoid; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Sous-chapitres dans un groupe d'exercices */
+.subchapter { margin: 22px 0 2px; padding-bottom: 4px; border-bottom: 2px solid var(--pen); color: var(--pen); font-size: 17px; }
+.subchapter .muted { font-weight: 400; margin-left: 8px; }
+[id^="chap-"] { scroll-margin-top: 70px; }
