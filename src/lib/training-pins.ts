@@ -85,7 +85,7 @@ export const TRAINING_PINS: TrainingPin[] = [
   },
   {
     id: "maths-site",
-    title: "Site de révision du DST de maths",
+    title: "Pour le DST de maths",
     description: "Cours, DST blanc chronométré, exercices corrigés et formulaire (s'ouvre dans un nouvel onglet)",
     href: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/dst-maths/index.html`,
     external: true,

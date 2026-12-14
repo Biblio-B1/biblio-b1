@@ -43,7 +43,7 @@ export function QcmShortcut({ subjects }: { subjects: Subject[] }) {
       href: MATHS_SITE_HREF,
       staticPage: true,
       icon: "🧮",
-      title: "Réviser le DST de maths",
+      title: "Pour le DST de maths",
       detail: "Cours, DST blanc chronométré, exercices corrigés et formulaire : Karnaugh, fonctions, dérivées, limites",
       action: "Ouvrir",
       until: MATHS_DST.examDate,
