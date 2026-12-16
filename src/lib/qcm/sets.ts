@@ -23,6 +23,15 @@ export const ENGLISH_ADV2_QCM: QcmSet = {
 
 export const QCM_SETS: QcmSet[] = [INFRA_DATA_QCM, ENGLISH_ADV2_QCM, LINUX_QCM, TECHAWAY_QCM, ALGO_C_QCM];
 
+/** QCM non épinglés d'une matière, à afficher dans l'entraînement de cette matière. */
+export function unpinnedQcmSetsForSubject(
+  subject: { name: string; slug: string } | undefined,
+  events?: ScheduleEvent[] | null,
+): QcmSet[] {
+  if (!subject) return [];
+  return QCM_SETS.filter((set) => set.pinned === false && set.matches(subject) && isSetVisible(set, events));
+}
+
 export function findSet(id: string | null | undefined): QcmSet | undefined {
   return QCM_SETS.find((s) => s.id === id);
 }

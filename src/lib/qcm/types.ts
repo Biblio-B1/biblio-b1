@@ -39,6 +39,8 @@ export type QcmSet = {
   englishGroup?: string;
   /** Date du contrôle (AAAA-MM-JJ) : épinglé jusqu'à ce jour inclus, puis toujours disponible. */
   until?: string;
+  /** false : rangé dans sa matière, sans épinglage ni raccourci sur l'accueil. */
+  pinned?: boolean;
   /** Nom des QCM numérotés (« Module » par défaut, « Partie » pour un QCM par document). */
   partLabel?: string;
   /** Bouton du QCM complet quand il y a des QCM numérotés (« S'entraîner au DST » par défaut). */

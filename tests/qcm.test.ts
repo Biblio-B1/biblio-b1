@@ -5,7 +5,7 @@ vi.useFakeTimers({ toFake: ["Date"] });
 vi.setSystemTime(new Date("2026-12-09T10:00:00Z"));
 import { isCorrect, onTwenty, prepareSession, scoreSession, shuffleChoices } from "@/lib/qcm/engine";
 import { INFRA_DATA_QCM, isInfraDataSubject } from "@/lib/qcm/infra-data";
-import { ENGLISH_ADV2_QCM, findQuiz, findSet, isSetVisible, QCM_SETS, qcmHref, qcmSetHref, setOfQuiz } from "@/lib/qcm/sets";
+import { ENGLISH_ADV2_QCM, findQuiz, findSet, isSetVisible, QCM_SETS, qcmHref, qcmSetHref, setOfQuiz, unpinnedQcmSetsForSubject } from "@/lib/qcm/sets";
 import type { ScheduleEvent } from "@/lib/calendar-view";
 
 /** Générateur pseudo-aléatoire reproductible (tests). */
@@ -113,9 +113,11 @@ describe("QCM : moteur", () => {
 
 describe("épinglés de l'Entraînement", async () => {
   const { pinsFor, TRAINING_PINS } = await import("@/lib/training-pins");
-  it("les QCM sont épinglés dans leur matière, DST en premier ; CODEX C, DS de C et QCM de C dans Algo C", () => {
-    const infra = pinsFor({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" });
-    expect(infra.map((p) => p.id)).toEqual(["infra-dst", "infra-m1", "infra-m2", "infra-m3", "infra-m4", "infra-m5", "infra-m6", "infra-m7", "infra-m8"]);
+  it("les QCM sont épinglés dans leur matière ; Infra-Data est rangé dans sa matière sans épinglage", () => {
+    const infraSubject = { name: "Infrastructures et Systèmes pour la Data", slug: "infra" };
+    expect(pinsFor(infraSubject)).toEqual([]);
+    expect(unpinnedQcmSetsForSubject(infraSubject)).toEqual([INFRA_DATA_QCM]);
+    expect(unpinnedQcmSetsForSubject({ name: "Mathématiques", slug: "maths" })).toEqual([]);
     expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "c-revision", "c-variables", "c-conditions", "c-boucles", "c-tableaux-1d", "c-tableaux-2d", "c-fonctions", "c-pointeurs", "c-aleatoire", "c-organigrammes"]);
     expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
     expect(pinsFor({ name: "Linux & environnement IA", slug: "linux" }, null, "2026-12-10").map((p) => p.id)).toEqual([
@@ -133,7 +135,6 @@ describe("épinglés de l'Entraînement", async () => {
       "algo-c-ds",
       "maths-dst",
       "maths-site",
-      "infra-dst",
       "en-adv2-controle",
       "linux-revision",
       "techaway-revision",
@@ -184,8 +185,8 @@ describe("QCM d'anglais, groupe avancé 2", () => {
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
     expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
     expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
-    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "infra-dst", "en-adv2-controle", "linux-revision", "techaway-revision", "c-revision"]);
-    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "infra-dst", "linux-revision", "techaway-revision", "c-revision"]);
+    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "en-adv2-controle", "linux-revision", "techaway-revision", "c-revision"]);
+    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "linux-revision", "techaway-revision", "c-revision"]);
   });
 });
 
@@ -238,7 +239,7 @@ describe("entraînement de maths et fin d'épinglage", async () => {
     expect(pinsFor(maths, null, "2026-12-17").map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
     expect(pinsFor(maths, null, "2026-12-18")).toEqual([]);
     const infra = { name: "Infrastructures et Systèmes pour la Data", slug: "infra" };
-    expect(pinsFor(infra, null, "2026-12-16")).toHaveLength(9);
+    expect(pinsFor(infra, null, "2026-12-16")).toEqual([]);
     expect(pinsFor(infra, null, "2026-12-17")).toEqual([]);
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais" };
     expect(pinsFor(english, null, "2026-12-15").map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);

@@ -32,7 +32,7 @@ export type TrainingPin = {
 export { isAlgoC };
 
 /** Les QCM de chaque matière : le premier QCM complet est l'épingle principale, puis les autres. */
-const QCM_PINS: TrainingPin[] = QCM_SETS.flatMap((set) =>
+const QCM_PINS: TrainingPin[] = QCM_SETS.filter((set) => set.pinned !== false).flatMap((set) =>
   set.quizzes.map(
     (z, i): TrainingPin => ({
       id: z.id,

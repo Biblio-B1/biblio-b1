@@ -14,6 +14,7 @@ import { filterExercises, summarizeBySubject, withStatus, type Lang, type Summar
 import { useData } from "@/lib/api/use-data";
 import { PROGRESS_STATUS_LABELS, PROGRESS_STATUS_VALUES, parseStatus } from "@/lib/labels";
 import { pinsFor } from "@/lib/training-pins";
+import { qcmSetHref, unpinnedQcmSetsForSubject } from "@/lib/qcm/sets";
 
 const LANGS = ["fr", "en"] as const;
 const PAGE_SIZE = 50;
@@ -55,6 +56,7 @@ function Training() {
   const q = sp.get("q")?.slice(0, 200).trim() || undefined;
   const page = Math.min(Math.max(Number.parseInt(sp.get("page") ?? "1", 10) || 1, 1), 1000);
 
+  const subjectQcmSets = unpinnedQcmSetsForSubject(subject, events);
   const rows = filterExercises(all, { subjectId: subject?.id, status, lang, q });
   const hasNext = rows.length > page * PAGE_SIZE;
   const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -82,6 +84,36 @@ function Training() {
 
       {/* Épinglés : toujours en tête (ceux de la matière choisie, ou les principaux de toutes). */}
       <PinnedTraining pins={pinsFor(subject, events)} colorFor={(pin) => (subject ?? subjects.find((s) => pin.matches(s)))?.color} />
+
+      {subject && subjectQcmSets.length > 0 && (
+        <section aria-label={`QCM de ${subject.name}`} className="flex flex-col gap-3">
+          <h2 className="text-[17px] font-semibold text-ink">QCM de la matière</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {subjectQcmSets.map((set) => (
+              <li key={set.id}>
+                <Link
+                  href={qcmSetHref(set.id)}
+                  className="flex h-full items-center gap-3.5 rounded-xl border border-line-strong bg-surface p-4 transition-colors hover:border-ink"
+                  style={subject.color ? { boxShadow: `inset 5px 0 0 ${subject.color}` } : undefined}
+                >
+                  <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-sunken text-xl">
+                    🎯
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15.5px] leading-snug font-semibold text-ink">QCM {set.subjectLabel}</span>
+                    <span className="block text-[13px] text-ink-2">
+                      {set.quizzes.length} QCM · {set.quizzes.reduce((n, z) => n + z.questions.length, 0)} questions corrigées et expliquées
+                    </span>
+                  </span>
+                  <span aria-hidden className="shrink-0 text-lg text-ink-2">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2" aria-label="Progression par matière">
         {subjects

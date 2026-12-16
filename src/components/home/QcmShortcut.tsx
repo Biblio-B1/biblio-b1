@@ -1,9 +1,7 @@
 // Accueil : accès direct aux révisions épinglées des prochains contrôles
-// (QCM d'Infrastructures et Systèmes pour la Data, site de révision du DST de maths).
+// (site de révision du DST de maths).
 import Link from "next/link";
-import { INFRA_DATA_QCM } from "@/lib/qcm/infra-data";
 import { todayKeyInParis } from "@/lib/calendar-view";
-import { qcmSetHref } from "@/lib/qcm/sets";
 import { MATHS_DST } from "@/lib/revision/maths-dst";
 
 /** Site statique de révision du DST de maths (public/dst-maths). */
@@ -26,18 +24,7 @@ type Subject = { name: string; slug: string; color?: string | null };
 
 export function QcmShortcut({ subjects }: { subjects: Subject[] }) {
   const today = todayKeyInParis();
-  const total = INFRA_DATA_QCM.quizzes.reduce((n, z) => n + z.questions.length, 0);
   const shortcuts: Shortcut[] = [
-    {
-      key: "infra-qcm",
-      href: qcmSetHref(INFRA_DATA_QCM.id),
-      icon: "🎯",
-      title: "S'entraîner au DST — QCM Infrastructure & Système Data",
-      detail: `${INFRA_DATA_QCM.quizzes.length} QCM (un par module + un complet) · ${total} questions corrigées et expliquées`,
-      action: "Commencer",
-      until: INFRA_DATA_QCM.until,
-      color: subjects.find((s) => INFRA_DATA_QCM.matches(s))?.color,
-    },
     {
       key: "maths-site",
       href: MATHS_SITE_HREF,
