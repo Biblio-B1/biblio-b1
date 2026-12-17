@@ -544,6 +544,7 @@ export const ALGO_C_QCM: QcmSet = {
   id: "algo-c",
   subjectLabel: "Algorithmique et programmation C",
   matches: isAlgoC,
+  pinned: false,
   partLabel: "Partie",
   completeAction: "Réviser tout",
   quizzes: [C_COMPLET, C_VAR, C_IF, C_LOOP, C_T1, C_T2, C_FN, C_PTR, C_RND, C_ALG],

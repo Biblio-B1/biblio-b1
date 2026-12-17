@@ -16,8 +16,8 @@ export const ENGLISH_ADV2_QCM: QcmSet = {
   subjectLabel: "Anglais professionnel & technique avancé · groupe avancé 2",
   matches: isEnglishSubject,
   englishGroup: "Anglais avancé Gr2",
+  pinned: false,
   // QCM de 22 questions le 15 décembre 2026.
-  until: "2026-12-15",
   quizzes: [ENGLISH_ADV2_QCM1, ENGLISH_ADV2_QCM2, ENGLISH_ADV2_QCM3],
 };
 
@@ -28,8 +28,9 @@ export function unpinnedQcmSetsForSubject(
   subject: { name: string; slug: string } | undefined,
   events?: ScheduleEvent[] | null,
 ): QcmSet[] {
-  if (!subject) return [];
-  return QCM_SETS.filter((set) => set.pinned === false && set.matches(subject) && isSetVisible(set, events));
+  return QCM_SETS.filter(
+    (set) => set.pinned === false && (!subject || set.matches(subject)) && isSetVisible(set, events),
+  );
 }
 
 export function findSet(id: string | null | undefined): QcmSet | undefined {

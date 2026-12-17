@@ -183,7 +183,6 @@ export const LINUX_QCM: QcmSet = {
   subjectLabel: "Linux & environnement IA",
   matches: isLinuxSubject,
   // QCM du 18 décembre 2026.
-  until: "2026-12-18",
   partLabel: "Partie",
   completeAction: "Réviser tout",
   quizzes: [LINUX_COMPLET, LINUX_CMD, LINUX_GIT, LINUX_SERVEUR, LINUX_DOCKER],

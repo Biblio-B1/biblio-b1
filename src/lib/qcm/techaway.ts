@@ -287,6 +287,7 @@ export const TECHAWAY_QCM: QcmSet = {
   id: "techaway-data-analysis",
   subjectLabel: "TechAway · Data Analysis N1",
   matches: isTechawaySubject,
+  pinned: false,
   partLabel: "Partie",
   completeAction: "Réviser tout",
   quizzes: [TA_COMPLET, TA_DATA, TA_RGPD, TA_NUM, TA_BIG, TA_STO, TA_ALGO, TA_ETL, TA_GOUV, TA_USAGES, TA_SYNTH, TA_EXAMEN],

@@ -13,7 +13,7 @@ import { getMyProgress, listAllExercises } from "@/lib/api/training";
 import { filterExercises, summarizeBySubject, withStatus, type Lang, type Summary } from "@/lib/api/training-core";
 import { useData } from "@/lib/api/use-data";
 import { PROGRESS_STATUS_LABELS, PROGRESS_STATUS_VALUES, parseStatus } from "@/lib/labels";
-import { pinsFor } from "@/lib/training-pins";
+import { pinsFor, unpinnedTrainingFor } from "@/lib/training-pins";
 import { qcmSetHref, unpinnedQcmSetsForSubject } from "@/lib/qcm/sets";
 
 const LANGS = ["fr", "en"] as const;
@@ -57,6 +57,7 @@ function Training() {
   const page = Math.min(Math.max(Number.parseInt(sp.get("page") ?? "1", 10) || 1, 1), 1000);
 
   const subjectQcmSets = unpinnedQcmSetsForSubject(subject, events);
+  const unpinnedRevisions = unpinnedTrainingFor(subject, events);
   const rows = filterExercises(all, { subjectId: subject?.id, status, lang, q });
   const hasNext = rows.length > page * PAGE_SIZE;
   const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -85,16 +86,31 @@ function Training() {
       {/* Épinglés : toujours en tête (ceux de la matière choisie, ou les principaux de toutes). */}
       <PinnedTraining pins={pinsFor(subject, events)} colorFor={(pin) => (subject ?? subjects.find((s) => pin.matches(s)))?.color} />
 
-      {subject && subjectQcmSets.length > 0 && (
-        <section aria-label={`QCM de ${subject.name}`} className="flex flex-col gap-3">
-          <h2 className="text-[17px] font-semibold text-ink">QCM de la matière</h2>
+      {unpinnedRevisions.length > 0 && (
+        <section aria-label="Révisions" className="flex flex-col gap-3">
+          <h2 className="text-[17px] font-semibold text-ink">Révisions</h2>
+          <PinnedTraining
+            pins={unpinnedRevisions}
+            pinned={false}
+            colorFor={(pin) => (subject ?? subjects.find((s) => pin.matches(s)))?.color}
+          />
+        </section>
+      )}
+
+      {subjectQcmSets.length > 0 && (
+        <section aria-label={subject ? `QCM de ${subject.name}` : "QCM"} className="flex flex-col gap-3">
+          <h2 className="text-[17px] font-semibold text-ink">{subject ? "QCM de la matière" : "QCM"}</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {subjectQcmSets.map((set) => (
               <li key={set.id}>
                 <Link
                   href={qcmSetHref(set.id)}
                   className="flex h-full items-center gap-3.5 rounded-xl border border-line-strong bg-surface p-4 transition-colors hover:border-ink"
-                  style={subject.color ? { boxShadow: `inset 5px 0 0 ${subject.color}` } : undefined}
+                  style={
+                    (subject ?? subjects.find((s) => set.matches(s)))?.color
+                      ? { boxShadow: `inset 5px 0 0 ${(subject ?? subjects.find((s) => set.matches(s)))!.color}` }
+                      : undefined
+                  }
                 >
                   <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-sunken text-xl">
                     🎯

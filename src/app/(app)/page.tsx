@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { DocumentList } from "@/components/library/DocumentList";
-import { QcmShortcut } from "@/components/home/QcmShortcut";
 import { UpcomingWork } from "@/components/home/UpcomingWork";
 import { IconCamera, IconPen, IconUpload } from "@/components/layout/Icons";
 import { getMyCalendar } from "@/lib/api/calendar";
@@ -60,9 +59,6 @@ export default function Dashboard() {
       </section>
 
       <UpcomingWork homeworks={homeworks} exams={exams} today={todayKeyInParis()} />
-
-      {/* Accès rapide aux révisions épinglées, juste au-dessus de l'emploi du temps. */}
-      <QcmShortcut subjects={subjects} />
 
       <section aria-labelledby="timetable-preview" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">

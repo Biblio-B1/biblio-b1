@@ -1,7 +1,6 @@
-// Éléments épinglés de l'Entraînement : affichés tout en haut, avec un badge « Épinglé ».
-// Chaque épingle appartient à une matière (reconnue par son nom) ; dans « Toutes matières »,
-// seules les épingles principales (headline) apparaissent, pour ne pas encombrer la page.
-// Une épingle réservée à un groupe d'anglais n'est montrée qu'à ce groupe.
+// Éléments de l'Entraînement : seuls CODEX C et le QCM Linux sont épinglés (badge « Épinglé »,
+// tout en haut). Les autres révisions restent dans l'Entraînement, sans épinglage.
+// Chaque élément appartient à une matière (reconnue par son nom).
 import type { ScheduleEvent } from "@/lib/calendar-view";
 import { todayKeyInParis } from "@/lib/calendar-view";
 import { isAlgoC } from "@/lib/qcm/algo-c";
@@ -21,6 +20,8 @@ export type TrainingPin = {
   action: string;
   /** Montrée aussi dans la vue « Toutes matières ». */
   headline?: boolean;
+  /** false : gardée dans l'Entraînement, mais sans épinglage. */
+  pinned?: boolean;
   /** Réservée à un groupe d'anglais. */
   englishGroup?: string;
   /** Date du contrôle (AAAA-MM-JJ) : épinglée jusqu'à ce jour inclus, ensuite plus épinglée. */
@@ -68,8 +69,7 @@ export const TRAINING_PINS: TrainingPin[] = [
     href: "/training/algo-c",
     icon: "💻",
     action: "S'entraîner",
-    headline: true,
-    until: ALGO_C_DS.examDate,
+    pinned: false,
     matches: ALGO_C_DS.matches,
   },
   {
@@ -79,8 +79,7 @@ export const TRAINING_PINS: TrainingPin[] = [
     href: "/training/maths",
     icon: "🧮",
     action: "S'entraîner",
-    headline: true,
-    until: MATHS_DST.examDate,
+    pinned: false,
     matches: MATHS_DST.matches,
   },
   {
@@ -91,8 +90,7 @@ export const TRAINING_PINS: TrainingPin[] = [
     external: true,
     icon: "📘",
     action: "Ouvrir ↗",
-    headline: true,
-    until: MATHS_DST.examDate,
+    pinned: false,
     matches: MATHS_DST.matches,
   },
   ...QCM_PINS,
@@ -111,5 +109,15 @@ export function pinsFor(
   today: string = todayKeyInParis(),
 ): TrainingPin[] {
   const pins = subject ? TRAINING_PINS.filter((p) => p.matches(subject)) : TRAINING_PINS.filter((p) => p.headline);
-  return pins.filter((p) => isSetVisible(p, events) && isPinnedOn(p, today));
+  return pins.filter((p) => p.pinned !== false && isSetVisible(p, events) && isPinnedOn(p, today));
+}
+
+/** Révisions gardées dans l'Entraînement sans épinglage (toutes matières, ou celles d'une matière). */
+export function unpinnedTrainingFor(
+  subject: { name: string; slug: string } | undefined,
+  events?: ScheduleEvent[] | null,
+): TrainingPin[] {
+  return TRAINING_PINS.filter(
+    (p) => p.pinned === false && (!subject || p.matches(subject)) && isSetVisible(p, events),
+  );
 }

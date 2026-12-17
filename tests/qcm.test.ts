@@ -112,14 +112,18 @@ describe("QCM : moteur", () => {
 });
 
 describe("épinglés de l'Entraînement", async () => {
-  const { pinsFor, TRAINING_PINS } = await import("@/lib/training-pins");
-  it("les QCM sont épinglés dans leur matière ; Infra-Data est rangé dans sa matière sans épinglage", () => {
+  const { pinsFor, TRAINING_PINS, unpinnedTrainingFor } = await import("@/lib/training-pins");
+  it("seuls CODEX C et le QCM Linux sont épinglés ; le reste reste dans l'Entraînement sans épinglage", () => {
     const infraSubject = { name: "Infrastructures et Systèmes pour la Data", slug: "infra" };
     expect(pinsFor(infraSubject)).toEqual([]);
     expect(unpinnedQcmSetsForSubject(infraSubject)).toEqual([INFRA_DATA_QCM]);
     expect(unpinnedQcmSetsForSubject({ name: "Mathématiques", slug: "maths" })).toEqual([]);
-    expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "c-revision", "c-variables", "c-conditions", "c-boucles", "c-tableaux-1d", "c-tableaux-2d", "c-fonctions", "c-pointeurs", "c-aleatoire", "c-organigrammes"]);
-    expect(pinsFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
+    expect(pinsFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["codex-c"]);
+    expect(unpinnedTrainingFor({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((p) => p.id)).toEqual(["algo-c-ds"]);
+    expect(unpinnedQcmSetsForSubject({ name: "Algorithmique et programmation C", slug: "algo-c" }).map((x) => x.id)).toEqual(["algo-c"]);
+    expect(pinsFor({ name: "Mathématiques", slug: "maths" })).toEqual([]);
+    expect(unpinnedTrainingFor({ name: "Mathématiques", slug: "maths" }).map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
+    expect(unpinnedQcmSetsForSubject(undefined).map((x) => x.id)).toEqual(["infra-data", "anglais-avance-gr2", "techaway-data-analysis", "algo-c"]);
     expect(pinsFor({ name: "Linux & environnement IA", slug: "linux" }, null, "2026-12-10").map((p) => p.id)).toEqual([
       "linux-revision",
       "linux-commandes",
@@ -130,16 +134,7 @@ describe("épinglés de l'Entraînement", async () => {
   });
   it("vue « Toutes matières » : seulement les épingles principales", () => {
     // Groupe d'anglais inconnu (pas d'emploi du temps) : le QCM du groupe avancé 2 reste visible.
-    expect(pinsFor(undefined, null, "2026-12-14").map((p) => p.id)).toEqual([
-      "codex-c",
-      "algo-c-ds",
-      "maths-dst",
-      "maths-site",
-      "en-adv2-controle",
-      "linux-revision",
-      "techaway-revision",
-      "c-revision",
-    ]);
+    expect(pinsFor(undefined, null, "2026-12-14").map((p) => p.id)).toEqual(["codex-c", "linux-revision"]);
     expect(new Set(TRAINING_PINS.map((p) => p.id)).size).toBe(TRAINING_PINS.length);
   });
 });
@@ -180,13 +175,13 @@ describe("QCM d'anglais, groupe avancé 2", () => {
     expect(isSetVisible(INFRA_DATA_QCM, events("B1 Anglais intermédiaire Gr1"))).toBe(true);
   });
 
-  it("épinglé dans la matière d'anglais, seulement pour ce groupe", async () => {
+  it("rangé dans la matière d'anglais sans épinglage, seulement pour ce groupe", async () => {
     const { pinsFor } = await import("@/lib/training-pins");
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais-professionnel-technique-avance" };
-    expect(pinsFor(english, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
-    expect(pinsFor(english, events("B1 Anglais débutant"))).toEqual([]);
-    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "en-adv2-controle", "linux-revision", "techaway-revision", "c-revision"]);
-    expect(pinsFor(undefined, events("B1 Anglais débutant")).map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "maths-dst", "maths-site", "linux-revision", "techaway-revision", "c-revision"]);
+    expect(pinsFor(english, events("B1 Anglais avancé Gr2"))).toEqual([]);
+    expect(unpinnedQcmSetsForSubject(english, events("B1 Anglais avancé Gr2"))).toEqual([ENGLISH_ADV2_QCM]);
+    expect(unpinnedQcmSetsForSubject(english, events("B1 Anglais débutant"))).toEqual([]);
+    expect(pinsFor(undefined, events("B1 Anglais avancé Gr2")).map((p) => p.id)).toEqual(["codex-c", "linux-revision"]);
   });
 });
 
@@ -235,16 +230,18 @@ describe("entraînement de maths et fin d'épinglage", async () => {
     expect(MATHS_DST.lessons.logprops.points.join(" ")).toContain("log(a × b) = log(a) + log(b)");
   });
 
-  it("épinglé jusqu'au jour du contrôle inclus, plus du tout après (mais la page reste)", () => {
-    expect(pinsFor(maths, null, "2026-12-17").map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
+  it("plus épinglé, mais toujours dans l'Entraînement", async () => {
+    const { unpinnedTrainingFor } = await import("@/lib/training-pins");
+    expect(pinsFor(maths, null, "2026-12-17")).toEqual([]);
     expect(pinsFor(maths, null, "2026-12-18")).toEqual([]);
+    expect(unpinnedTrainingFor(maths).map((p) => p.id)).toEqual(["maths-dst", "maths-site"]);
     const infra = { name: "Infrastructures et Systèmes pour la Data", slug: "infra" };
     expect(pinsFor(infra, null, "2026-12-16")).toEqual([]);
     expect(pinsFor(infra, null, "2026-12-17")).toEqual([]);
     const english = { name: "Anglais professionnel & technique avancé", slug: "anglais" };
-    expect(pinsFor(english, null, "2026-12-15").map((p) => p.id)).toEqual(["en-adv2-controle", "en-adv2-qcm2", "en-adv2-qcm3"]);
+    expect(pinsFor(english, null, "2026-12-15")).toEqual([]);
     expect(pinsFor(english, null, "2026-12-16")).toEqual([]);
-    expect(pinsFor(undefined, null, "2026-12-20").map((p) => p.id)).toEqual(["codex-c", "algo-c-ds", "techaway-revision", "c-revision"]);
+    expect(pinsFor(undefined, null, "2026-12-20").map((p) => p.id)).toEqual(["codex-c", "linux-revision"]);
   });
 });
 
@@ -253,7 +250,7 @@ describe("QCM de révision Linux & environnement IA", async () => {
   it("un grand QCM avec toutes les questions des 4 documents, puis un QCM par document", () => {
     expect(isLinuxSubject({ name: "Linux & environnement IA", slug: "linux-environnement-ia" })).toBe(true);
     expect(isLinuxSubject({ name: "Infrastructures et Systèmes pour la Data", slug: "infra" })).toBe(false);
-    expect(LINUX_QCM.until).toBe("2026-12-18");
+    expect(LINUX_QCM.until).toBeUndefined();
     const [complet, ...parts] = LINUX_QCM.quizzes;
     expect(complet).toBe(LINUX_COMPLET);
     expect(parts.map((z) => z.module)).toEqual([1, 2, 3, 4]);
@@ -263,11 +260,11 @@ describe("QCM de révision Linux & environnement IA", async () => {
     expect(new Set(complet.questions.map((x) => x.topic)).size).toBe(4);
     for (const z of parts) expect(z.questions.length, z.id).toBeGreaterThanOrEqual(15);
   });
-  it("plus épinglé après le QCM du 18 décembre", async () => {
+  it("reste épinglé après le QCM du 18 décembre", async () => {
     const { pinsFor } = await import("@/lib/training-pins");
     const linux = { name: "Linux & environnement IA", slug: "linux-environnement-ia" };
     expect(pinsFor(linux, null, "2026-12-18")).toHaveLength(5);
-    expect(pinsFor(linux, null, "2026-12-19")).toEqual([]);
+    expect(pinsFor(linux, null, "2026-12-19")).toHaveLength(5);
   });
 });
 

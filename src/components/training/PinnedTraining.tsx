@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { TrainingPin } from "@/lib/training-pins";
 
-function PinRow({ pin, color }: { pin: TrainingPin; color?: string | null }) {
+function PinRow({ pin, color, pinned = true }: { pin: TrainingPin; color?: string | null; pinned?: boolean }) {
   const body = (
     <>
       <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-sunken text-base">
@@ -10,7 +10,9 @@ function PinRow({ pin, color }: { pin: TrainingPin; color?: string | null }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="rounded bg-ink px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-bg uppercase">Épinglé</span>
+          {pinned && (
+            <span className="rounded bg-ink px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-bg uppercase">Épinglé</span>
+          )}
           <span className="min-w-0 text-[14.5px] font-semibold text-ink">{pin.title}</span>
         </span>
         <span className="mt-0.5 block truncate text-xs text-ink-2">{pin.description}</span>
@@ -38,13 +40,21 @@ function PinRow({ pin, color }: { pin: TrainingPin; color?: string | null }) {
   );
 }
 
-export function PinnedTraining({ pins, colorFor }: { pins: TrainingPin[]; colorFor: (pin: TrainingPin) => string | null | undefined }) {
+export function PinnedTraining({
+  pins,
+  colorFor,
+  pinned = true,
+}: {
+  pins: TrainingPin[];
+  colorFor: (pin: TrainingPin) => string | null | undefined;
+  pinned?: boolean;
+}) {
   if (pins.length === 0) return null;
   return (
-    <section aria-label="Épinglés" className="flex flex-col gap-2">
+    <section aria-label={pinned ? "Épinglés" : "Révisions"} className="flex flex-col gap-2">
       <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-surface">
         {pins.map((p) => (
-          <PinRow key={p.id} pin={p} color={colorFor(p)} />
+          <PinRow key={p.id} pin={p} color={colorFor(p)} pinned={pinned} />
         ))}
       </ul>
     </section>
